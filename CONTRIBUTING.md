@@ -54,6 +54,23 @@ This branch was created to build the project's foundation.
 - Test your changes before opening a pull request.
 - Update relevant documentation when behavior or setup changes.
 
+## Coding Standards and Engineering Principles
+
+- Follow the established structure and conventions of the project.
+- Write clear, readable and maintainable code.
+- Use meaningful names for files, classes, functions and variables.
+- Keep functions, classes and modules focused on a single responsibility.
+- Avoid duplicated code, unnecessary complexity and unrelated changes.
+- Follow SOLID, DRY, KISS and separation-of-concerns principles where appropriate.
+- Validate inputs and handle errors clearly and securely.
+- Keep secrets, credentials and environment-specific values outside the source code.
+- Use the project's configured formatter and linter before committing.
+- Add or update tests when behavior changes.
+- Document public APIs and any business logic that is not immediately clear.
+- Do not introduce breaking changes without prior discussion and approval.
+
+Code must satisfy the project's automated checks and review requirements before it can be merged.
+
 ## Pull Request Workflow
 
 1. Push your feature branch to GitHub:
