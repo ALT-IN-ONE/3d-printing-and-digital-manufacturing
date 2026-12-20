@@ -125,6 +125,10 @@ Specific technologies and integrations will be selected as the project requireme
 
 The project is being developed incrementally, with an initial focus on establishing practical manufacturing services and a reliable digital platform before introducing advanced automation and AI capabilities.
 
+## Contributing
+
+Before starting development, read the [Developer Contribution Guidelines](CONTRIBUTING.md) for the required branch and pull request workflow.
+
 ---
 
 **Developed under [ALT IN ONE](https://github.com/ALT-IN-ONE)**

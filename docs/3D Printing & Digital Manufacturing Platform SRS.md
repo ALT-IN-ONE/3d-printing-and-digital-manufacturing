@@ -4,10 +4,10 @@
 
 ## Software Requirements Specification (SRS)
 
-**Document version:** 1.0 – Proposed Requirements
+**Document version:** 1.1 – Revised Requirements
 **Business:** ALT IN ONE
 **System:** 3D Printing & Digital Manufacturing Platform
-**Document status:** Draft for requirements review
+**Document status:** Updated draft incorporating e-commerce scope and finalized decisions
 
 ---
 
@@ -17,7 +17,9 @@
 
 This document defines the functional and non-functional requirements for the ALT IN ONE 3D Printing & Digital Manufacturing Platform.
 
-The platform will allow customers to request 3D printing and related design services online. It will also provide internal tools for ALT IN ONE staff to manage quotations, customer designs, orders, manufacturing jobs, inventory, payments, quality inspections and deliveries.
+The platform will support digital manufacturing services and e-commerce. Customers can request custom printing, CAD design, reverse engineering and prototyping, purchase ready-made products, and buy 3D printers, filament, spare parts, accessories and related equipment.
+
+Customer accounts, payments, order history, delivery and administration are shared. Operational fulfilment remains separate: service items may create manufacturing jobs, while shop items use retail product fulfilment. Buying a printer, filament spool or other stocked product must never create a print job.
 
 The system should support the business from its initial operation through future expansion, including AI-assisted design and printer automation.
 
@@ -25,7 +27,7 @@ The system should support the business from its initial operation through future
 
 The primary objectives are:
 
-1. Allow customers to submit 3D printing and design requests online.
+1. Allow customers to submit 3D printing, CAD design, reverse-engineering and prototyping requests online.
 2. Allow customers to obtain estimated prices and confirmed quotations.
 3. Allow customers to review and approve created or modified 3D models.
 4. Manage customer orders from submission to completion.
@@ -35,7 +37,10 @@ The primary objectives are:
 8. Manage printers, materials and inventory.
 9. Manage delivery and courier arrangements.
 10. Reduce manual administrative work through future automation.
-11. Provide a scalable foundation for future AI-assisted design and smart manufacturing features.
+11. Allow customers to purchase ready-made products, 3D printers, filament, spare parts, accessories and related equipment.
+12. Share customer accounts, payments, order history, delivery and administration across services and shop sales.
+13. Keep shop fulfilment separate from manufacturing jobs.
+14. Provide a scalable foundation for future AI-assisted design and smart manufacturing features.
 
 ## 1.3 Scope
 
@@ -54,6 +59,9 @@ The platform will initially support:
 - Quality inspection.
 - Delivery management.
 - Staff and administrator access management.
+- A retail catalogue for ready-made products, 3D printers, filament, spare parts, accessories and related equipment.
+- Product search, cart, checkout, saleable stock, picking, packing and dispatch.
+- Shared customer accounts, payments, order history, delivery and administration for services and shop purchases.
 
 The system will be expanded in later phases to support AI-assisted 3D model generation, advanced printer integrations and manufacturing automation.
 
@@ -61,10 +69,14 @@ The system will be expanded in later phases to support AI-assisted 3D model gene
 
 | Term               | Definition                                                       |
 | ------------------ | ---------------------------------------------------------------- |
-| Customer           | A person or business requesting a service.                       |
+| Customer           | A person or business requesting a service or purchasing a product. |
 | Guest customer     | A customer who submits a request without registering an account. |
 | Order              | The customer's overall commercial transaction.                   |
-| Order Item         | An individual product or component included in an order.         |
+| Order Item         | An individual service item or shop product item included in an order. |
+| Service Item       | A customer-specific item that may require design, quotation or manufacturing. |
+| Shop Item          | A stocked catalogue product fulfilled through picking, packing and dispatch without creating a print job. |
+| Product            | A ready-made item, 3D printer, filament, spare part, accessory or related item offered for sale. |
+| SKU                | A unique stock-keeping identifier for a saleable product or variant. |
 | Design             | A digital 3D model associated with an order item.                |
 | Design Version     | A specific saved version of a design.                            |
 | Quotation          | The official price and conditions offered to the customer.       |
@@ -72,7 +84,9 @@ The system will be expanded in later phases to support AI-assisted 3D model gene
 | Print Attempt      | One execution attempt of a print job.                            |
 | Printer            | A registered 3D printer used for manufacturing.                  |
 | Material           | Filament, resin or another supported printing material.          |
-| Inventory          | The available stock of materials and related supplies.           |
+| Production Inventory | Materials reserved for and consumed by manufacturing.          |
+| Product Inventory  | Finished goods available for sale, reservation and dispatch.     |
+| Product Fulfilment | Allocation, picking, packing and dispatch of shop items.          |
 | Quality Inspection | The process of checking manufactured items before delivery.      |
 | Courier            | An external delivery service provider.                           |
 
@@ -94,10 +108,11 @@ The proposed roles are:
 | Order Manager       | Manages customer requests, quotations and orders.                                                                     |
 | Design Engineer     | Manages CAD models, design modifications and customer design approvals.                                               |
 | Production Operator | Manages print jobs, printers and manufacturing progress.                                                              |
-| Inventory Manager   | Manages materials, stock movements and inventory records.                                                             |
+| Inventory Manager   | Manages production materials, saleable products, stock movements and inventory records.                              |
+| Product Manager     | Manages catalogue products, variants, prices and availability.                                                        |
+| Fulfilment Officer  | Manages shop-order allocation, picking, packing and fulfilment status.                                                |
 | Finance Officer     | Manages quotations, payments, refunds and financial reports.                                                          |
 | Delivery Manager    | Manages packaging, dispatch and courier information.                                                                  |
-| Investor (Optional) | Has restricted, read-only access to approved business and financial reports, if required by the investment agreement. |
 
 One staff member may have multiple roles when authorized by an administrator.
 
@@ -105,56 +120,44 @@ The system should support permissions assigned to roles rather than hardcoding a
 
 ## 2.2 Role permissions
 
-| Function               | Customer         | Order Manager | Design Engineer     | Production Operator   | Inventory Manager | Finance Officer  | Delivery Manager | Administrator |
-| ---------------------- | ---------------- | ------------- | ------------------- | --------------------- | ----------------- | ---------------- | ---------------- | ------------- |
-| Submit requests        | Yes              | Yes           | Yes                 | No                    | No                | No               | No               | Yes           |
-| View own orders        | Yes              | Yes           | Assigned orders     | Assigned jobs         | No                | Relevant records | Relevant records | Yes           |
-| Manage quotations      | No               | Yes           | Provide design cost | No                    | No                | Yes              | No               | Yes           |
-| Manage designs         | View/approve own | View          | Yes                 | View approved version | No                | No               | No               | Yes           |
-| Manage print jobs      | No               | View          | View                | Yes                   | No                | No               | No               | Yes           |
-| Manage printers        | No               | No            | No                  | Yes                   | No                | No               | No               | Yes           |
-| Manage inventory       | No               | View          | No                  | Record consumption    | Yes               | View costs       | No               | Yes           |
-| Manage payments        | Pay own          | View          | No                  | No                    | No                | Yes              | No               | Yes           |
-| Manage deliveries      | View own         | View          | No                  | No                    | No                | No               | Yes              | Yes           |
-| Manage users and roles | No               | No            | No                  | No                    | No                | No               | No               | Yes           |
-| View financial reports | Own payments     | Limited       | No                  | No                    | Limited           | Yes              | No               | Yes           |
+| Function | Customer | Order Manager | Design Engineer | Production Operator | Product/Fulfilment Staff | Inventory Manager | Finance Officer | Delivery Manager | Administrator |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Submit service requests and shop orders | Own | Yes | Yes | No | No | No | No | No | Yes |
+| View orders | Own | Yes | Assigned services | Assigned print jobs | Assigned shop orders | Relevant records | Relevant records | Relevant records | Yes |
+| Manage product catalogue and prices | View | View | No | No | Yes | Stock only | View | No | Yes |
+| Manage quotations and designs | View/approve own | Yes | Yes | View approved | No | No | Finance review | No | Yes |
+| Manage print jobs and printers | No | View | View | Yes | No | Record consumption | No | No | Yes |
+| Manage product fulfilment | View own | View | No | No | Yes | Record stock movements | No | View | Yes |
+| Manage inventory | No | View | No | Production use | Product allocation | Yes | View costs | No | Yes |
+| Manage payments | Pay own | View | No | No | No | No | Yes | No | Yes |
+| Manage deliveries | View own | View | No | No | Packing details | No | No | Yes | Yes |
+| Manage users and roles | No | No | No | No | No | No | No | No | Yes |
+| View financial reports | Own payments | Limited | No | No | No | Limited | Yes | No | Yes |
 
 The Administrator should be able to configure more detailed permissions as the business grows.
 
 ## 2.3 Investor access
 
-Investor access is optional and is not required for the initial release.
-
-If introduced, an Investor role should:
-
-- View approved revenue and expense summaries.
-- View agreed profit-sharing reports.
-- View agreed business performance indicators.
-- Have no default access to customer personal information.
-- Have no default access to customer design files.
-- Have no permission to modify orders, quotations, payments or inventory.
-- Have no permission to manage users or system configuration.
-
-Investor access must follow the signed investment agreement.
+Direct investor platform access is not required. Investor cost recovery may be represented in restricted financial configuration and reports, but no Investor user role is required.
 
 ---
 
 # 3. Functional Requirements
 
-## 3.1 Public Website and Service Catalogue
+## 3.1 Public Website, Service Catalogue and Storefront
 
 | ID     | Requirement                                                                                                                      | Priority | Phase |
 | ------ | -------------------------------------------------------------------------------------------------------------------------------- | -------- | ----- |
-| FR-001 | The system shall provide a public homepage describing ALT IN ONE and its 3D printing services.                                   | Must     | P1    |
+| FR-001 | The system shall provide a public homepage describing ALT IN ONE, its manufacturing services and retail products.               | Must     | P1    |
 | FR-002 | The system shall display the available services, including 3D printing, design assistance, prototyping and custom manufacturing. | Must     | P1    |
 | FR-003 | The system shall display supported printing technologies and materials.                                                          | Must     | P1    |
 | FR-004 | The system shall display material descriptions and their intended applications.                                                  | Must     | P1    |
 | FR-005 | The system shall display a portfolio or gallery of completed projects.                                                           | Should   | P1    |
 | FR-006 | The system shall provide a contact page and customer enquiry facility.                                                           | Must     | P1    |
 | FR-007 | The system shall display service availability, general turnaround information and applicable service conditions.                 | Should   | P1    |
-| FR-008 | The system shall support ready-made products and direct product purchases.                                                       | Could    | P2    |
+| FR-008 | The system shall support Phase 1 direct purchases of ready-made products, 3D printers, filament, spare parts, accessories and related equipment. | Must | P1 |
 
-The available materials and services displayed to customers must reflect the actual capabilities of the business.
+Displayed materials, services and products must reflect actual business capabilities and saleable stock.
 
 ## 3.2 Customer Registration and Authentication
 
@@ -227,7 +230,7 @@ The order must pass through the quotation and approval process.
 | FR-045 | The system shall record relevant file operations, including uploads, replacements and downloads.           | Should   | P1    |
 | FR-046 | The system shall support configurable file retention and deletion policies.                                | Must     | P1    |
 
-Initially, supported upload formats should include the formats required by the actual printers and design workflow. Common formats to evaluate include STL, 3MF, OBJ, STEP, IGES, PDF and common image formats.
+Initially accepted customer 3D model formats shall be STL, 3MF and OBJ. PDF documents and common image formats may be accepted separately as non-printable design references.
 
 The system should not assume that every uploaded format can be directly printed.
 
@@ -289,11 +292,11 @@ The customer should be able to identify which version they approved.
 
 ### Pricing calculation
 
-The pricing engine should be configurable and should not rely only on material weight.
+The pricing engine should be configurable and should account for electricity, material consumption, printer wear or depreciation, and configured profit or cost-recovery allocations.
 
 A potential pricing structure is:
 
-**Estimated total = Material cost + Machine time cost + Design cost + Finishing cost + Other charges + Delivery cost**
+**Estimated total = Material cost + Electricity/machine-time cost + Printer wear cost + Design cost + Finishing cost + Other charges + Profit + Delivery cost**
 
 The business may also include:
 
@@ -303,12 +306,14 @@ The business may also include:
 - Machine maintenance and depreciation.
 - Packaging.
 - Applicable taxes and service charges.
+- Agreed investor cost recovery until the applicable printer cost is covered.
+- Agreed ALT IN ONE profit allocation.
 
 The system should distinguish between an estimate generated from incomplete information and a confirmed quotation reviewed by staff.
 
 For complex models, unsupported materials, tight tolerances or engineering work, the system should allow a manual quotation.
 
-## 3.7 Customer Order Management
+## 3.7 Shared Customer Order Management
 
 | ID     | Requirement                                                                                                        | Priority | Phase |
 | ------ | ------------------------------------------------------------------------------------------------------------------ | -------- | ----- |
@@ -323,6 +328,8 @@ For complex models, unsupported materials, tight tolerances or engineering work,
 | FR-085 | The system shall allow authorized staff to place orders on hold, cancel or reject them with an appropriate reason. | Must     | P1    |
 | FR-086 | The system shall allow customers to view their order history.                                                      | Must     | P1    |
 | FR-087 | The system shall allow customers to request a repeat order based on an existing order.                             | Could    | P2    |
+
+Each order item shall be classified as `SERVICE` or `PRODUCT`. Both types share customer accounts, payments, order history, delivery and administration. Only service items may create design, quotation and print-job records. Product items use product fulfilment and must never create print jobs.
 
 ### Recommended order statuses
 
@@ -344,7 +351,7 @@ For complex models, unsupported materials, tight tolerances or engineering work,
 - CANCELLED
 - REJECTED
 
-The system should validate status transitions. For example, an order should not become COMPLETED while required items remain unmanufactured or undelivered.
+The system should apply only relevant statuses and validate transitions. An order must not become COMPLETED while service items remain unmanufactured, product items remain unfulfilled or required items remain undelivered.
 
 An order may contain multiple items with different manufacturing progress. The overall order status should reflect that situation rather than assuming all items always progress together.
 
@@ -407,6 +414,8 @@ Printer configuration should be data-driven. A new printer model should be regis
 
 ## 3.10 Inventory Management
 
+Production-material inventory and saleable-product inventory are separate stock purposes. For example, PETG reserved for customer printing is not the same stock as a PETG spool offered for retail sale, even when the brand and material type match.
+
 | ID     | Requirement                                                                                              | Priority | Phase |
 | ------ | -------------------------------------------------------------------------------------------------------- | -------- | ----- |
 | FR-113 | The system shall allow authorized staff to register inventory materials.                                 | Must     | P1    |
@@ -419,6 +428,16 @@ Printer configuration should be data-driven. A new printer model should be regis
 | FR-120 | The system shall support low-stock alerts.                                                               | Should   | P1    |
 | FR-121 | The system shall allow staff to record material returns, adjustments and disposal.                       | Should   | P1    |
 | FR-122 | The system shall support inventory reservation for confirmed manufacturing jobs.                         | Should   | P2    |
+| FR-171 | The system shall maintain saleable product inventory by SKU and variant separately from production-material inventory. | Must | P1 |
+| FR-172 | Every inventory record shall identify its stock purpose as `PRODUCTION` or `SALEABLE`.                    | Must     | P1    |
+| FR-173 | The system shall reserve saleable stock for confirmed shop orders.                                      | Must     | P1    |
+| FR-174 | The system shall prevent checkout when the requested saleable quantity is unavailable.                  | Must     | P1    |
+| FR-175 | Every stock addition, reservation, release, sale, consumption, wastage, return, transfer and correction shall create an inventory movement record. | Must | P1 |
+| FR-176 | Staff shall not overwrite a recorded stock balance without history; corrections shall be represented by authorized adjustment movements. | Must | P1 |
+| FR-177 | Transfers between production and saleable stock purposes shall be explicit, authorized and auditable.     | Must     | P1    |
+| FR-178 | The system shall preserve product price history with effective timestamps and the staff member responsible for each change. | Must | P1 |
+| FR-179 | A product price change shall create a new price version rather than overwrite the historical price record. | Must | P1 |
+| FR-180 | Each shop order item shall preserve the SKU, product name, quantity and unit price accepted at checkout.   | Must     | P1    |
 
 ### Inventory rules
 
@@ -428,6 +447,8 @@ Inventory should distinguish between:
 2. **Reserved stock:** Stock allocated to confirmed jobs but not yet consumed.
 3. **Consumed stock:** Material actually used in production.
 4. **Wasted stock:** Material consumed or discarded due to failed prints, purging, supports or other production losses.
+5. **Saleable product stock:** Finished goods available for retail purchase.
+6. **Product-order reserved stock:** Saleable units allocated to confirmed shop orders but not yet dispatched.
 
 A failed print does not restore the material consumed.
 
@@ -461,14 +482,14 @@ The system should use actual consumption records for inventory and cost reportin
 | ID     | Requirement                                                                                             | Priority | Phase |
 | ------ | ------------------------------------------------------------------------------------------------------- | -------- | ----- |
 | FR-130 | The system shall display the amount payable to the customer.                                            | Must     | P1    |
-| FR-131 | The system shall support online payments through an integrated payment gateway.                         | Must     | P1    |
-| FR-132 | The system shall support configurable payment requirements, such as full payment or an advance deposit. | Should   | P1    |
+| FR-131 | The system shall support PayHere and manually verified direct bank transfers.                          | Must     | P1    |
+| FR-132 | The system shall require full payment before manufacturing or shop-order fulfilment begins.            | Must     | P1    |
 | FR-133 | The system shall record payment references, amounts, dates and payment statuses.                        | Must     | P1    |
 | FR-134 | The system shall support payment confirmation through verified gateway notifications.                   | Must     | P1    |
 | FR-135 | The system shall support payment failure and retry handling.                                            | Must     | P1    |
 | FR-136 | The system shall prevent duplicate payment processing for the same payment transaction.                 | Must     | P1    |
-| FR-137 | The system shall allow authorized finance staff to record approved offline payments.                    | Should   | P1    |
-| FR-138 | The system shall support refunds and refund tracking.                                                   | Should   | P2    |
+| FR-137 | The system shall allow authorized finance staff to verify and record direct bank transfers.             | Must     | P1    |
+| FR-138 | The system shall record exceptional refunds authorized under applicable terms and conditions.           | Should   | P1    |
 | FR-139 | The system shall generate payment confirmations and receipts.                                           | Must     | P1    |
 | FR-140 | The system shall maintain a history of payment transactions.                                            | Must     | P1    |
 
@@ -488,6 +509,8 @@ The platform must not rely only on the customer's browser returning to a success
 
 The system must not store raw card details.
 
+Payment status changes must be appended to payment history with the source, timestamp and responsible system process or staff member. A previously recorded payment event must not be overwritten. Cancellation after payment or production begins is allowed subject to the applicable terms and conditions but is non-refundable by default.
+
 ## 3.13 Delivery and Courier Management
 
 | ID     | Requirement                                                                                  | Priority | Phase |
@@ -501,10 +524,12 @@ The system must not store raw card details.
 | FR-147 | The system shall notify customers when an order is dispatched.                               | Must     | P1    |
 | FR-148 | The system shall support courier API integration where available.                            | Could    | P3    |
 | FR-149 | The system shall support automatic delivery status updates from integrated courier services. | Could    | P3    |
+| FR-181 | The system shall support Sri Lanka Post (Speed Post or Parcel) and Koombiyo Delivery as configured courier providers. | Must | P1 |
+| FR-182 | The system shall allow only one shipment per order in Phase 1.                                  | Must     | P1    |
 
 ### Courier integration approach
 
-For the initial release, courier operations may be manual.
+For the initial release, courier operations may be manual. The initial courier choices are Sri Lanka Post (Speed Post or Parcel) and Koombiyo Delivery.
 
 Staff can:
 
@@ -515,7 +540,7 @@ Staff can:
 
 The system should keep courier information in a configurable structure so that different courier companies can be added later.
 
-An API integration should be introduced only after selecting the actual courier provider and confirming its API capabilities.
+An API integration should be introduced only after confirming the selected providers' API capabilities and business value.
 
 ## 3.14 Order Tracking and Notifications
 
@@ -544,13 +569,47 @@ For example, internal printer calibration notes or operator comments should rema
 | FR-161 | The system shall provide an administrative dashboard.                                                                   | Must     | P1    |
 | FR-162 | The dashboard shall display important operational information, including new requests, active orders and pending tasks. | Must     | P1    |
 | FR-163 | The system shall allow administrators to manage staff accounts and roles.                                               | Must     | P1    |
-| FR-164 | The system shall allow authorized staff to manage services, materials and pricing configuration.                        | Must     | P1    |
+| FR-164 | The system shall allow authorized staff to manage services, products, materials and pricing configuration.              | Must     | P1    |
 | FR-165 | The system shall provide order and manufacturing reports.                                                               | Should   | P1    |
-| FR-166 | The system shall provide inventory reports.                                                                             | Should   | P1    |
+| FR-166 | The system shall provide separate production-material and saleable-product inventory reports.                            | Should   | P1    |
 | FR-167 | The system shall provide payment and revenue reports.                                                                   | Should   | P1    |
 | FR-168 | The system shall provide job failure and production performance reports.                                                | Could    | P2    |
-| FR-169 | The system shall provide investor-specific financial summaries if authorized.                                           | Could    | P2    |
+| FR-169 | The system shall provide service-revenue and product-sales reports without exposing restricted cost allocations to unauthorized roles. | Should | P1 |
 | FR-170 | The system shall maintain an audit log of important administrative and financial actions.                               | Must     | P1    |
+
+## 3.16 Product Catalogue, Cart and Checkout
+
+| ID | Requirement | Priority | Phase |
+| --- | --- | --- | --- |
+| FR-183 | Authorized staff shall be able to create and manage product categories, products and variants. | Must | P1 |
+| FR-184 | The catalogue shall support ready-made products, 3D printers, filament, spare parts, accessories and related equipment. | Must | P1 |
+| FR-185 | Each applicable product or variant shall store a unique SKU, name, description, brand, price, images, specifications, warranty information and availability. | Must | P1 |
+| FR-186 | Customers shall be able to browse, search and filter active products. | Must | P1 |
+| FR-187 | Product pages shall display the current price, saleable-stock availability, specifications, delivery information and applicable terms. | Must | P1 |
+| FR-188 | Customers shall be able to add, update and remove product quantities in a shopping cart. | Must | P1 |
+| FR-189 | The system shall revalidate product prices and saleable stock immediately before checkout confirmation. | Must | P1 |
+| FR-190 | The system shall calculate product subtotal, delivery charges, applicable discounts and final payable total. | Must | P1 |
+| FR-191 | Confirmed checkout shall create product order items and reserve the required saleable SKU quantities. | Must | P1 |
+| FR-192 | Product purchases shall use the shared customer account, guest ownership, payment, order-history, notification, delivery and administration capabilities. | Must | P1 |
+
+A catalogue record for a printer offered for sale is distinct from an internal `Printer` record representing a machine operated by ALT IN ONE.
+
+## 3.17 Shop-Order Fulfilment
+
+| ID | Requirement | Priority | Phase |
+| --- | --- | --- | --- |
+| FR-193 | The system shall create a product fulfilment record for each confirmed shop order or applicable product-item group. | Must | P1 |
+| FR-194 | Authorized staff shall be able to record product allocation, picking, packing and readiness for dispatch. | Must | P1 |
+| FR-195 | Shop-order fulfilment status shall remain independent from manufacturing and print-job status. | Must | P1 |
+| FR-196 | A product purchase shall not create a design, quotation, print job, print attempt or manufacturing-material consumption record. | Must | P1 |
+| FR-197 | A printer, filament, spare-part, accessory or related-equipment sale must never be assigned to a manufacturing printer. | Must | P1 |
+| FR-198 | The system shall prevent dispatch until all required product quantities are allocated and packed. | Must | P1 |
+| FR-199 | The system shall release reserved saleable stock when a shop order is cancelled before fulfilment, subject to cancellation rules. | Must | P1 |
+| FR-200 | The system should record serial numbers for applicable sold products such as 3D printers. | Should | P1 |
+| FR-201 | Staff should be able to record warranty information and fulfilment notes for applicable products. | Should | P1 |
+| FR-202 | Customer-facing tracking shall show product fulfilment without displaying manufacturing stages that do not apply. | Must | P1 |
+
+Recommended product fulfilment statuses are `AWAITING_PAYMENT`, `PAYMENT_CONFIRMED`, `STOCK_RESERVED`, `PICKING`, `PACKING`, `READY_FOR_DISPATCH`, `DISPATCHED`, `DELIVERED`, `ON_HOLD` and `CANCELLED`.
 
 ---
 
@@ -649,7 +708,7 @@ Non-functional requirements define the quality attributes and operational constr
 | ------- | -------------------------------------------------------------------------------------------- | -------- |
 | NFR-051 | Customer design files and personal information shall only be accessible to authorized users. | Must     |
 | NFR-052 | Customer files shall not be publicly displayed or used in marketing without permission.      | Must     |
-| NFR-053 | The system shall maintain defined file retention and deletion policies.                      | Must     |
+| NFR-053 | Customer design files shall be retained for 60 days after order completion and then deleted according to the approved retention procedure, unless an authorized legal exception applies. | Must |
 | NFR-054 | The system shall maintain appropriate records of customer approvals and consent.             | Must     |
 | NFR-055 | The system should support export and retrieval of customer order information where required. | Should   |
 | NFR-056 | The system shall avoid collecting unnecessary personal information.                          | Must     |
@@ -662,12 +721,15 @@ Non-functional requirements define the quality attributes and operational constr
 | NFR-058 | Audit records shall identify the user or system process responsible for an action.             | Must     |
 | NFR-059 | Audit records shall include timestamps and relevant before-and-after values where appropriate. | Should   |
 | NFR-060 | Audit records shall be protected from unauthorized modification.                               | Must     |
+| NFR-061 | Recorded product-price versions, stock movements and payment-status events shall be append-only to normal users and correctable only through authorized compensating records. | Must |
+| NFR-062 | Manufacturing configuration and shop configuration shall remain separate modules with explicit interfaces. | Must |
+| NFR-063 | Product catalogue growth shall not require redesigning manufacturing job processing. | Must |
 
 ---
 
 # 5. Printer-Dependent Requirements
 
-Some platform functionality depends directly on the actual printers and their capabilities.
+Some manufacturing functionality depends directly on internal printers and their capabilities. The initial internal manufacturing printer is the Bambu Lab X2D Combo, with expansion planned. Internal printer records are separate from catalogue products for printers offered for sale.
 
 The platform should be designed to accommodate different printers rather than being developed around assumptions about one particular machine.
 
@@ -690,7 +752,7 @@ For every printer, the system should record:
 
 ## 5.2 FDM printer requirements
 
-If the business uses FDM printers, the system should support the relevant configuration and operational information.
+Phase 1 shall support FDM manufacturing using PLA+, PETG, ABS and ASA initially.
 
 Examples include:
 
@@ -707,9 +769,9 @@ Examples include:
 - Estimated filament consumption.
 - Estimated print duration.
 
-## 5.3 Resin printer requirements
+## 5.3 Future resin printer requirements
 
-If resin printers are used, the workflow must account for different manufacturing requirements.
+Resin manufacturing is outside Phase 1. If introduced later, its workflow must account for different manufacturing requirements.
 
 Examples include:
 
@@ -740,7 +802,7 @@ Resin workflows require additional safety and post-processing procedures.
 | Automatic print control  | Supported on some printers | Supported on some printers | Yes                       |
 | Post-processing workflow | Support removal/finishing  | Washing/curing/finishing   | Yes                       |
 
-The exact supported features must be confirmed after identifying the printer models.
+Automation and connectivity capabilities shall be confirmed against the initial printer's supported interfaces. Future internal printer models and materials shall be added through configuration and data management without rewriting the manufacturing module.
 
 ---
 
@@ -750,9 +812,9 @@ The following rules should be enforced consistently throughout the system.
 
 ## BR-001 — Order and manufacturing separation
 
-An order represents the customer's overall transaction. An order item represents an individual component. A print job represents a manufacturing operation.
+An order represents the customer's overall transaction. An order item represents a service item or shop product item. A print job represents a manufacturing operation applicable only to service items.
 
-One order may contain multiple order items, and one order item may require multiple print jobs.
+One order may contain multiple items. A service item may require multiple print jobs; a product item must never create a print job.
 
 ## BR-002 — Unique references
 
@@ -784,7 +846,7 @@ An item must pass the required quality inspection before it can be marked ready 
 
 ## BR-009 — Order completion
 
-An order can be completed only after all required order items have passed the relevant manufacturing and delivery requirements.
+An order can be completed only after service items meet manufacturing requirements, product items complete shop fulfilment, and all delivery or collection requirements are satisfied.
 
 ## BR-010 — Guest order access
 
@@ -806,11 +868,47 @@ A print job can only be assigned to a printer that supports the required materia
 
 Every protected operation must be authorized according to the user's role and permissions.
 
+## BR-015 — Inventory-purpose separation
+
+Production materials and saleable products are separate stock purposes. Identical goods, such as PETG spools, must not share an undifferentiated available balance.
+
+## BR-016 — Shop and manufacturing separation
+
+Shop product items use product fulfilment. A product sale—especially a printer, filament spool, spare part or accessory—must not create a manufacturing print job.
+
+## BR-017 — Stock movement ledger
+
+Stock balances are derived from recorded movements. Corrections create authorized adjustment movements and must not erase or overwrite historical movements.
+
+## BR-018 — Price history
+
+Changing a catalogue price creates a new effective price version. Confirmed order items retain the price accepted at checkout.
+
+## BR-019 — Payment history
+
+Payment-status changes are recorded as events. Corrections or reversals append new records rather than replacing previous events.
+
+## BR-020 — Full payment
+
+Manufacturing and shop fulfilment must not begin until full payment is verified through PayHere or authorized bank-transfer verification.
+
+## BR-021 — Single shipment
+
+Phase 1 permits one shipment per order; all required items must be ready before dispatch.
+
+## BR-022 — Cancellation and refund
+
+Cancellation after payment or production begins is permitted subject to applicable terms and conditions and is non-refundable by default. Any exception must be authorized and recorded.
+
+## BR-023 — Minimum charges and retention
+
+No minimum overall order value applies initially. Material-specific minimum printing fees remain configurable. Customer design files are retained for 60 days after order completion.
+
 ---
 
 # 7. System Workflows
 
-## 7.1 Customer order workflow
+## 7.1 Customer service-order workflow
 
 1. Customer visits the website.
 2. Customer selects a service.
@@ -930,15 +1028,32 @@ New version  Continue to quotation/
 created      manufacturing
 ```
 
+## 7.5 Shop-order workflow
+
+1. Customer browses ready-made products, printers, filament or related equipment.
+2. Customer selects a product and quantity and adds it to the cart.
+3. The system revalidates the current price and saleable-product stock.
+4. Customer provides contact and delivery information.
+5. The system creates product order items and reserves the required SKU quantities.
+6. Customer pays the full amount through PayHere or direct bank transfer.
+7. The system verifies payment before fulfilment begins.
+8. Authorized staff pick and pack the stocked products.
+9. Staff mark all applicable items ready for dispatch.
+10. The order is collected or dispatched through the selected courier.
+11. The customer sees product fulfilment and delivery progress in the shared order history.
+12. The system completes the order after delivery or confirmed collection.
+
+This workflow must not create a design, manufacturing print job, print attempt, printer assignment or production-material consumption record.
+
 ---
 
 # 8. Development Phases and Priorities
 
 The system should be implemented incrementally. Each phase should deliver usable business functionality.
 
-## Phase 1 — Core Business and Order Management Platform
+## Phase 1 — Core Digital Manufacturing and E-commerce Platform
 
-**Objective:** Launch the initial digital 3D printing service and support real customer orders.
+**Objective:** Launch digital manufacturing services and retail product sales using shared commercial capabilities and separate fulfilment workflows.
 
 ### Customer-facing features
 
@@ -960,6 +1075,9 @@ The system should be implemented incrementally. Each phase should deliver usable
 | Confirmed quotations                 | Must     |
 | Online payment                       | Must     |
 | Delivery and collection options      | Must     |
+| Product catalogue and search         | Must     |
+| Shopping cart and product checkout   | Must     |
+| Shared service/shop order history    | Must     |
 
 ### Internal administration features
 
@@ -984,6 +1102,10 @@ The system should be implemented incrementally. Each phase should deliver usable
 | Role-based access control    | Must     |
 | Audit logging                | Must     |
 | Basic business reports       | Should   |
+| Product and variant management | Must   |
+| Saleable-product inventory     | Must   |
+| Product picking and packing    | Must   |
+| Price and stock history        | Must   |
 
 ### Manufacturing operations
 
@@ -1010,7 +1132,7 @@ The following features are not necessary for the initial launch:
 - Complex production scheduling.
 - Advanced business intelligence.
 
-The first release should prioritize the complete order-to-delivery workflow.
+The first release should prioritize complete service-order and shop-order paths from submission or checkout through delivery.
 
 ## Phase 2 — AI-Assisted Design and Advanced Customer Experience
 
@@ -1029,7 +1151,6 @@ The first release should prioritize the complete order-to-delivery workflow.
 | Automated printability analysis           | Should   |
 | Automated quotation assistance            | Should   |
 | Advanced customer communication           | Could    |
-| Ready-made product marketplace            | Could    |
 
 AI-generated models must be reviewed and approved before manufacturing.
 
@@ -1068,6 +1189,9 @@ A non-logged-in customer should be able to:
 
 - Browse the website.
 - View services and materials.
+- Browse and search ready-made products, 3D printers, filament and related equipment.
+- View product prices, specifications and saleable-stock availability.
+- Use a cart and purchase products as a guest.
 - View the portfolio.
 - View pricing information.
 - Use available price estimation tools.
@@ -1088,6 +1212,7 @@ A registered customer should have all guest capabilities, plus:
 - Manage their profile.
 - Manage delivery addresses.
 - View all their orders.
+- View service orders and shop orders through one order history.
 - View quotations and payment history.
 - Review and approve designs.
 - View manufacturing and delivery progress.
@@ -1120,7 +1245,15 @@ The following are the proposed major data entities. This is a conceptual startin
 | GuestCustomer     | Guest customer contact and verification information |
 | Service           | Available business services                         |
 | Order             | Customer's main order                               |
-| OrderItem         | Individual components in an order                   |
+| OrderItem         | Service or product item with an item-type discriminator |
+| ProductCategory   | Retail product grouping                             |
+| Product           | Saleable catalogue product                          |
+| ProductVariant    | SKU-specific product options and attributes         |
+| ProductPrice      | Effective-dated product price history               |
+| Cart              | Customer or guest shopping cart                     |
+| CartItem          | Product and quantity held in a cart                 |
+| ProductFulfilment | Allocation, picking and packing record              |
+| ProductSerial     | Serial and warranty information for applicable sold products |
 | UploadedFile      | Customer and staff-uploaded files                   |
 | Design            | Logical design associated with an order item        |
 | DesignVersion     | Individual model revisions                          |
@@ -1128,12 +1261,13 @@ The following are the proposed major data entities. This is a conceptual startin
 | Quotation         | Official quotation                                  |
 | QuotationItem     | Item-level quotation details                        |
 | Payment           | Payment transaction                                 |
+| PaymentStatusEvent | Append-only payment-status history                 |
 | Refund            | Refund records                                      |
 | Printer           | Registered printer information                      |
 | PrinterCapability | Printer-supported technologies and materials        |
 | Material          | Material information                                |
-| InventoryStock    | Available material stock                            |
-| InventoryMovement | Stock additions, consumption and adjustments        |
+| InventoryStock    | Stock balance separated by SKU/material and stock purpose |
+| InventoryMovement | Append-only additions, reservations, releases, sales, consumption, wastage, transfers and corrections |
 | PrintJob          | Manufacturing task                                  |
 | PrintAttempt      | Individual printing attempt                         |
 | QualityInspection | Inspection records                                  |
@@ -1146,13 +1280,15 @@ The following are the proposed major data entities. This is a conceptual startin
 
 - One customer can have multiple orders.
 - One order can contain multiple order items.
-- One order item can have multiple design versions.
-- One order item can have multiple print jobs.
+- Each order item is a service item or product item.
+- One service item can have multiple design versions and print jobs.
+- One product item references a purchased SKU and price snapshot and uses product fulfilment instead of print jobs.
+- Product items cannot own print jobs or print attempts.
 - One print job can have multiple print attempts.
 - One print job is assigned to a suitable printer.
 - One print attempt can have multiple inventory consumption records.
 - One order can have one or more payment transactions.
-- One order can have one or more delivery records, if items are dispatched separately.
+- One order has at most one shipment in Phase 1.
 - One user can have multiple roles.
 
 ---
@@ -1163,13 +1299,15 @@ The system may communicate with external services.
 
 | Integration                 | Purpose                                              | Phase             |
 | --------------------------- | ---------------------------------------------------- | ----------------- |
-| Payment gateway             | Online payment processing                            | P1                |
+| PayHere                     | Online payment processing and verified callbacks     | P1                |
+| Direct bank transfer        | Manually verified offline payment                    | P1                |
 | Email service               | Verification, quotations, order updates and receipts | P1                |
 | Object storage              | Private storage for customer models and images       | P1                |
 | 3D viewer/rendering library | Browser-based model previews                         | P1                |
 | Slicing software            | Preparing models for manufacturing                   | Manual P1         |
 | Printer management software | Printer monitoring and control                       | P3                |
-| Courier provider            | Shipment creation and tracking                       | Manual P1, API P3 |
+| Sri Lanka Post              | Speed Post or Parcel shipment and tracking           | Manual P1, API if available later |
+| Koombiyo Delivery           | Shipment and tracking                                | Manual P1, API if available later |
 | AI 3D generation API        | Sketch/image/text-to-3D                              | P2                |
 | AI chatbot service          | Customer assistance                                  | P2                |
 
@@ -1179,20 +1317,27 @@ All integrations should be isolated behind suitable application interfaces so th
 
 # 12. Assumptions and Constraints
 
-1. ALT IN ONE will initially operate a limited number of printers.
-2. Actual printer models have not yet been finalized.
+1. ALT IN ONE will begin with a Bambu Lab X2D Combo for internal manufacturing and expand later.
+2. Phase 1 manufacturing uses FDM technology.
 3. The business will initially manage slicing and printing manually.
-4. Available materials and services will depend on the actual printer capabilities.
+4. Initial manufacturing materials are PLA+, PETG, ABS and ASA, subject to printer capabilities.
 5. A staff member will review customer requests before confirming manufacturing.
 6. Customers may submit incomplete or unsuitable models.
 7. Not all uploaded designs will be suitable for 3D printing.
 8. Some customers will require CAD design or reverse engineering before printing.
 9. Design creation and modification may require additional charges.
 10. Customers must approve the relevant design and quotation before production.
-11. Payment and courier providers will be selected after their availability, fees and API capabilities are evaluated.
-12. The investor agreement may introduce additional financial reporting requirements.
-13. AI-generated designs will require human review.
-14. Customer files and business designs must be handled confidentially.
+11. Full payment must be verified before manufacturing or shop fulfilment begins.
+12. PayHere and direct bank transfer are the initial payment methods.
+13. Sri Lanka Post (Speed Post or Parcel) and Koombiyo Delivery are the initial courier providers.
+14. Direct investor platform access is not required.
+15. Phase 1 uses one shipment per order.
+16. Customer design files are retained for 60 days after order completion.
+17. Cancellation after payment or production begins is allowed subject to terms and conditions but is non-refundable by default.
+18. No minimum overall order value applies initially; material-specific minimum printing fees remain configurable pending final values.
+19. AI-generated designs require human review.
+20. Production materials and saleable products must use separate stock purposes.
+21. Customer files and business designs must be handled confidentially.
 
 ---
 
@@ -1281,36 +1426,59 @@ The system sends appropriate emails for request submission, design approval, quo
 
 Important operational actions are recorded, and the system can recover relevant records from backups.
 
+## AC-016 — Retail product purchase
+
+A customer can browse and purchase an in-stock printer, filament spool, spare part, accessory or ready-made product through the catalogue and checkout.
+
+## AC-017 — Shop and manufacturing separation
+
+A paid printer sale creates product fulfilment and saleable-stock movements but creates no design, quotation, print job, print attempt, printer assignment or production-material consumption.
+
+## AC-018 — Inventory-purpose separation
+
+The system can hold PETG as production inventory and a PETG spool SKU as saleable product inventory without combining their available balances. An authorized transfer creates an auditable movement in both purposes.
+
+## AC-019 — Auditable price and payment changes
+
+Changing a catalogue price preserves the previous effective price, while a completed shop order retains its accepted unit price. Payment-status corrections append events without deleting the original status history.
+
+## AC-020 — Auditable stock correction
+
+An authorized stock correction creates an adjustment movement with the responsible user, timestamp, reason and before-and-after values; it does not erase previous movements.
+
+## AC-021 — Configurable manufacturing capability
+
+An administrator can register another internal printer and configure its supported materials and capabilities without changing the manufacturing module's source code.
+
 ---
 
-# 15. Open Decisions Before Architecture and Technology Selection
+# 15. Finalized Business Decisions for Architecture and Technology Selection
 
-The following business decisions must be clarified before finalizing the detailed design.
-(check [docs\decisions\Open Decisions Before Architecture and Technology Selection.md](<docs\decisions\Open Decisions Before Architecture and Technology Selection.md>) for Clarified decisions)
+These are adopted requirements rather than open questions. The source record is [Open Decisions Before Architecture and Technology Selection](decisions/Open%20Decisions%20Before%20Architecture%20and%20Technology%20Selection.md).
 
-| ID    | Decision                                                                         | Why it matters                                                                  |
-| ----- | -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| D-001 | Exact printer brands and models                                                  | Determines slicing, materials, file formats and integration capabilities.       |
-| D-002 | FDM, resin or both                                                               | Determines manufacturing workflows and inventory requirements.                  |
-| D-003 | Which materials will be offered initially                                        | Determines material catalogue and pricing configuration.                        |
-| D-004 | Whether customers can purchase ready-made products                               | Determines whether a product catalogue and shopping cart are needed in Phase 1. |
-| D-005 | Which file formats will be accepted                                              | Determines file validation and model conversion requirements.                   |
-| D-006 | Whether the business will provide CAD design and reverse engineering from launch | Determines design workflows and service pricing.                                |
-| D-007 | How price estimation will be calculated                                          | Determines slicer integration and pricing rules.                                |
-| D-008 | Whether full payment or an advance deposit is required                           | Determines payment and order confirmation rules.                                |
-| D-009 | Which payment gateway will be used                                               | Determines payment integration.                                                 |
-| D-010 | Which courier providers will be used                                             | Determines delivery workflows and possible API integration.                     |
-| D-011 | Whether customer design files can be retained after order completion             | Determines retention and deletion policies.                                     |
-| D-012 | Whether investors require platform access                                        | Determines whether an investor reporting role is necessary.                     |
-| D-013 | Whether one order can be dispatched in multiple shipments                        | Determines delivery and order completion rules.                                 |
-| D-014 | Whether customers can cancel after payment or production begins                  | Determines cancellation, refund and manufacturing rules.                        |
-| D-015 | Whether a minimum order value or minimum printing fee will apply                 | Determines pricing and quotation rules.                                         |
+| ID | Finalized decision | SRS impact |
+| --- | --- | --- |
+| D-001 | Begin with the Bambu Lab X2D Combo and expand later. | Internal printer configuration remains extensible. |
+| D-002 | Use FDM in Phase 1. | Resin manufacturing is deferred. |
+| D-003 | Initially support PLA+, PETG, ABS and ASA. | These materials drive capability, inventory and pricing configuration. |
+| D-004 | Sell ready-made products; the expanded scope also includes printers, filament and related equipment. | Catalogue, cart, checkout, saleable inventory and product fulfilment are required in Phase 1. |
+| D-005 | Accept STL, 3MF and OBJ as customer 3D model formats. | Upload validation and compatible previews shall support these formats. |
+| D-006 | Provide CAD design and reverse engineering from launch. | Design, approval and labour-pricing workflows are required in Phase 1. |
+| D-007 | Base service pricing on electricity, material, printer wear/depreciation, agreed profit and investor cost recovery. | Pricing configuration and changes must be auditable. |
+| D-008 | Require full payment. | Manufacturing and product fulfilment begin only after verified payment. |
+| D-009 | Use PayHere and direct bank transfer. | Gateway and staff-verification paths are required. |
+| D-010 | Use Sri Lanka Post (Speed Post or Parcel) and Koombiyo Delivery. | Both providers are configured for Phase 1 manual courier handling. |
+| D-011 | Retain customer design files for 60 days after completion. | Retention and deletion must enforce the period. |
+| D-012 | Do not provide investor platform access. | No Investor role is required. |
+| D-013 | Use one shipment per order in Phase 1. | All applicable items must be ready before dispatch. |
+| D-014 | Permit cancellation subject to terms and conditions, with no refund by default after payment or production begins. | Cancellations and exceptional refunds require auditable records. |
+| D-015 | Use no minimum overall order value initially; determine minimum printing fees by material. | Minimum printing fees remain configurable. |
 
 ---
 
 # 16. Final Recommendation
 
-The first release should focus on a reliable order-to-delivery process rather than attempting to automate every part of 3D manufacturing.
+The first release should provide reliable service-order and shop-order paths while keeping their operational fulfilment separate.
 
 The most important design decisions are:
 
@@ -1324,5 +1492,9 @@ The most important design decisions are:
 8. Protect customer files through private storage and short-lived access links.
 9. Keep roles and permissions configurable.
 10. Design the system so future AI, courier and printer integrations can be added without replacing the core platform.
+11. Separate production-material inventory from saleable-product inventory.
+12. Ensure shop purchases never create manufacturing print jobs.
+13. Preserve product-price, stock-movement and payment-status histories instead of overwriting them.
+14. Keep printer and material capabilities data-driven so manufacturing can expand without module rewrites.
 
-**The target is a simple, modular and maintainable system that supports the real business today and can grow with ALT IN ONE tomorrow.**
+**The target is a simple, modular and maintainable digital manufacturing and e-commerce platform that supports the real business today and can grow with ALT IN ONE tomorrow.**
