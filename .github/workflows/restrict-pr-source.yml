@@ -1,0 +1,16 @@
+name: Restrict PR Source to dev
+
+on:
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  check-source-branch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify source branch is dev
+        if: github.head_ref != 'dev'
+        run: |
+          echo "Error: Pull requests to 'main' are only allowed from the 'dev' branch."
+          exit 1
