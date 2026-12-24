@@ -1,10 +1,10 @@
 # Project Foundation and Technical Architecture
 
-**Status:** Proposed for team approval  
-**Date:** 20 December 2026  
+**Status:** Proposed for team approval
+**Date:** 20 December 2026
 **Scope:** Phase 1 platform foundation
 
-This document turns the [Software Requirements Specification](../3D%20Printing%20&%20Digital%20Manufacturing%20Platform%20SRS.md) into a practical technical direction. The team should use it to confirm the architecture, stack, module boundaries, data approach and operational services before implementation begins.
+This document turns the [Software Requirements Specification](<docs\requirements\3D Printing & Digital Manufacturing Platform SRS.md>) into a practical technical direction. The team should use it to confirm the architecture, stack, module boundaries, data approach and operational services before implementation begins.
 
 ## 1. Recommended foundation
 
@@ -25,23 +25,23 @@ Do not begin with microservices. They would add service deployment, networking, 
 
 ## 2. Recommended technology stack
 
-| Area | Recommendation | Why |
-| --- | --- | --- |
-| Frontend | **Next.js, React and TypeScript** | Supports SEO-friendly public pages and interactive customer/admin interfaces in one mature framework. TypeScript can be shared with the backend. |
-| UI styling | **Tailwind CSS** with a small shared component library | Fast, consistent UI development without committing to a large design system too early. |
-| 3D preview | **Three.js**, preferably through React Three Fiber | Browser-based STL/OBJ/3MF preview can be added without coupling preview code to manufacturing logic. Format support must be verified during a proof of concept. |
-| Backend | **NestJS and TypeScript** | NestJS feature modules, dependency injection and explicit exports fit a modular monolith and keep boundaries visible. |
-| API | **REST + OpenAPI** | Simple integration model, testable contracts and generated API documentation. |
-| Monorepo | **pnpm workspaces + Turborepo** | Fast installs, shared packages and targeted build/test tasks without combining the frontend and backend into one runtime. |
-| Database | **PostgreSQL** | Strong relational constraints, transactions, indexing and joins for orders, payments, inventory and manufacturing records. |
-| ORM | **Prisma** | Type-safe database access, reviewed migrations and productive TypeScript development. Raw SQL remains available for complex reporting or constraints. |
-| File storage | **Cloudflare R2** through its S3-compatible API | Private buckets and short-lived signed upload/download URLs fit customer models, drawings, previews and documents while keeping the application portable. |
-| Payments | **PayHere + direct bank transfer** | Matches the finalized business decision. PayHere callbacks must be authenticated and processed idempotently; transfers require staff verification. |
-| Transactional email | **Resend**, behind an email-provider interface | Suitable for verification, quotation, order and payment messages without coupling business workflows to one provider. |
-| Monitoring | **Sentry or equivalent** | Captures frontend/backend errors and release regressions before customers report them. |
-| Product analytics | **Google Analytics 4**, or **Plausible/Umami** if privacy is preferred | Measures traffic, product interest, upload funnel and checkout conversion. Never send customer model names, file contents or sensitive order data. |
-| Testing | **Vitest/Jest, Supertest and Playwright** | Covers unit, API integration and critical end-to-end customer/staff workflows. |
-| CI/CD | **GitHub Actions** | Runs linting, type checks, tests, builds and migration checks for pull requests and deployments. |
+| Area                | Recommendation                                                                     | Why                                                                                                                                                             |
+| ------------------- | ---------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Frontend            | **Next.js, React and TypeScript**                                            | Supports SEO-friendly public pages and interactive customer/admin interfaces in one mature framework. TypeScript can be shared with the backend.                |
+| UI styling          | **Tailwind CSS** with a small shared component library                       | Fast, consistent UI development without committing to a large design system too early.                                                                          |
+| 3D preview          | **Three.js**, preferably through React Three Fiber                           | Browser-based STL/OBJ/3MF preview can be added without coupling preview code to manufacturing logic. Format support must be verified during a proof of concept. |
+| Backend             | **NestJS and TypeScript**                                                    | NestJS feature modules, dependency injection and explicit exports fit a modular monolith and keep boundaries visible.                                           |
+| API                 | **REST + OpenAPI**                                                           | Simple integration model, testable contracts and generated API documentation.                                                                                   |
+| Monorepo            | **pnpm workspaces + Turborepo**                                              | Fast installs, shared packages and targeted build/test tasks without combining the frontend and backend into one runtime.                                       |
+| Database            | **PostgreSQL**                                                               | Strong relational constraints, transactions, indexing and joins for orders, payments, inventory and manufacturing records.                                      |
+| ORM                 | **Prisma**                                                                   | Type-safe database access, reviewed migrations and productive TypeScript development. Raw SQL remains available for complex reporting or constraints.           |
+| File storage        | **Cloudflare R2** through its S3-compatible API                              | Private buckets and short-lived signed upload/download URLs fit customer models, drawings, previews and documents while keeping the application portable.       |
+| Payments            | **PayHere + direct bank transfer**                                           | Matches the finalized business decision. PayHere callbacks must be authenticated and processed idempotently; transfers require staff verification.              |
+| Transactional email | **Resend**, behind an email-provider interface                               | Suitable for verification, quotation, order and payment messages without coupling business workflows to one provider.                                           |
+| Monitoring          | **Sentry or equivalent**                                                     | Captures frontend/backend errors and release regressions before customers report them.                                                                          |
+| Product analytics   | **Google Analytics 4**, or **Plausible/Umami** if privacy is preferred | Measures traffic, product interest, upload funnel and checkout conversion. Never send customer model names, file contents or sensitive order data.              |
+| Testing             | **Vitest/Jest, Supertest and Playwright**                                    | Covers unit, API integration and critical end-to-end customer/staff workflows.                                                                                  |
+| CI/CD               | **GitHub Actions**                                                           | Runs linting, type checks, tests, builds and migration checks for pull requests and deployments.                                                                |
 
 Use stable supported versions when implementation starts; do not hard-code major version numbers in this decision document.
 
@@ -67,21 +67,21 @@ Do not create a shared package for general business logic. Business rules should
 
 ## 4. Backend modules
 
-| Module | Responsibility |
-| --- | --- |
-| Identity & Access | Customer/staff accounts, authentication, email verification, roles and permissions |
-| Customers | Profiles, addresses, guest customers and verified guest-order claims |
-| Catalogue | Services, retail products, variants, SKUs, categories, product images and price history |
-| Cart & Checkout | Guest/account carts, checkout validation, product availability and order creation |
-| Orders | Shared order and order-item lifecycle, status history, cancellation and readiness rules |
-| Files & Design | Private uploads, design versions, previews, retention, approvals and CAD/reverse-engineering workflow |
-| Pricing & Quotations | Estimates, configurable cost rules, quotation versions, item pricing and acceptance |
-| Manufacturing | Printer capabilities, print jobs, print attempts, material consumption and quality inspection |
-| Inventory | Separate production/product stock, reservations and append-only stock movements |
-| Payments | PayHere transactions, bank-transfer verification, payment events and exceptional refunds |
-| Fulfilment & Shipping | Product picking/packing, the single-shipment readiness gate, couriers and tracking |
-| Notifications | Transactional email templates, delivery attempts and notification history |
-| Administration & Audit | Settings, operational dashboards, reports and protected audit history |
+| Module                 | Responsibility                                                                                        |
+| ---------------------- | ----------------------------------------------------------------------------------------------------- |
+| Identity & Access      | Customer/staff accounts, authentication, email verification, roles and permissions                    |
+| Customers              | Profiles, addresses, guest customers and verified guest-order claims                                  |
+| Catalogue              | Services, retail products, variants, SKUs, categories, product images and price history               |
+| Cart & Checkout        | Guest/account carts, checkout validation, product availability and order creation                     |
+| Orders                 | Shared order and order-item lifecycle, status history, cancellation and readiness rules               |
+| Files & Design         | Private uploads, design versions, previews, retention, approvals and CAD/reverse-engineering workflow |
+| Pricing & Quotations   | Estimates, configurable cost rules, quotation versions, item pricing and acceptance                   |
+| Manufacturing          | Printer capabilities, print jobs, print attempts, material consumption and quality inspection         |
+| Inventory              | Separate production/product stock, reservations and append-only stock movements                       |
+| Payments               | PayHere transactions, bank-transfer verification, payment events and exceptional refunds              |
+| Fulfilment & Shipping  | Product picking/packing, the single-shipment readiness gate, couriers and tracking                    |
+| Notifications          | Transactional email templates, delivery attempts and notification history                             |
+| Administration & Audit | Settings, operational dashboards, reports and protected audit history                                 |
 
 These are code boundaries, not separate deployments. A module may contain multiple use cases and controllers.
 
@@ -144,9 +144,9 @@ Use **Cloudflare R2** as the default object store. Keep only file metadata, owne
 
 The proposed public names are suitable:
 
-| Purpose | Production name |
-| --- | --- |
-| Frontend | `https://3d.altinone.com` |
+| Purpose     | Production name                 |
+| ----------- | ------------------------------- |
+| Frontend    | `https://3d.altinone.com`     |
 | Backend API | `https://api.3d.altinone.com` |
 
 Allow CORS only from approved frontend origins, use secure HTTP-only cookies if cookie authentication is selected, and keep development/staging data and storage separate from production.
@@ -158,16 +158,16 @@ Use two email channels:
 
 ## 10. Decisions for team approval
 
-| Decision | Recommendation | Status |
-| --- | --- | --- |
-| Architecture | TypeScript monorepo with a modular-monolith backend | Approve before scaffolding |
-| Frontend/backend | Next.js + NestJS | Approve before scaffolding |
-| Data access | PostgreSQL + Prisma | Approve before schema design |
-| Object storage | Cloudflare R2 for private files | Approve before upload proof of concept |
-| Mixed orders | Allowed, with one dispatch only after every item is ready | Confirm with operations |
-| Email | Business mail separated from Resend-based transactional mail | Confirm domains and provider account |
-| Production URLs | `3d.altinone.com` and `api.3d.altinone.com` | Confirm DNS ownership |
-| Backups | Daily + point-in-time recovery, 30-day target, separate logical copy | Confirm against hosting cost |
+| Decision         | Recommendation                                                       | Status                                 |
+| ---------------- | -------------------------------------------------------------------- | -------------------------------------- |
+| Architecture     | TypeScript monorepo with a modular-monolith backend                  | Approve before scaffolding             |
+| Frontend/backend | Next.js + NestJS                                                     | Approve before scaffolding             |
+| Data access      | PostgreSQL + Prisma                                                  | Approve before schema design           |
+| Object storage   | Cloudflare R2 for private files                                      | Approve before upload proof of concept |
+| Mixed orders     | Allowed, with one dispatch only after every item is ready            | Confirm with operations                |
+| Email            | Business mail separated from Resend-based transactional mail         | Confirm domains and provider account   |
+| Production URLs  | `3d.altinone.com` and `api.3d.altinone.com`                      | Confirm DNS ownership                  |
+| Backups          | Daily + point-in-time recovery, 30-day target, separate logical copy | Confirm against hosting cost           |
 
 The existing SRS decisions remain authoritative for printer/material scope, supported file formats, full payment, couriers, 60-day file retention, single shipment and cancellation policy. If the team changes one of those decisions, update the SRS and this document in the same pull request.
 
