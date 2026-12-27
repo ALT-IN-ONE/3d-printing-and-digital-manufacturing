@@ -119,6 +119,8 @@ Implementation requirements:
 
 If holding paid stock becomes an operational problem, the simplest future policy is to prevent mixed carts rather than weaken inventory or shipment records.
 
+**Proposed Phase 1 payment sequence (`O-01`, pending operations approval):** a product-only order may proceed directly to checkout. An order containing any service item remains a draft until staff issue the service quotation and the customer approves it. Immediately before the single checkout, the system revalidates product prices and stock, calculates one final order total, and then collects full payment for the whole order. Product fulfilment and manufacturing begin only after that payment is verified. This avoids partial-payment and split-order complexity while preserving one order and one shipment.
+
 ## 7. File storage and retention
 
 Use **Cloudflare R2** as the default object store. Keep only file metadata, ownership, hashes, storage keys and retention dates in PostgreSQL.
@@ -127,7 +129,8 @@ Use **Cloudflare R2** as the default object store. Keep only file metadata, owne
 - The API should authorize each action and issue short-lived signed URLs for direct upload or download.
 - Validate extension, MIME type, file signature and size; add malware scanning before staff download where practical.
 - Store every design revision under a new immutable key rather than overwriting it.
-- Delete customer design files 60 days after order completion, subject to the approved retention procedure and legal exceptions.
+- When an order is completed, store a `retention_due_at` value 60 days later for each applicable customer file.
+- Use an idempotent scheduled application job to delete due primary and backup objects, record the result, retry failures and respect authorized legal holds. Do not use an age-based R2 lifecycle rule for this business deadline because object age starts at upload and may expire a file while its order is still active.
 
 **Cloudinary** is useful for transforming and delivering public catalogue/portfolio images, but it is not recommended as the primary store for confidential CAD files. **Supabase Storage** is also capable, but it is most attractive when the project adopts the broader Supabase platform; otherwise R2 keeps the storage boundary simpler and S3-compatible.
 
@@ -136,7 +139,10 @@ Use **Cloudflare R2** as the default object store. Keep only file metadata, owne
 - Use managed PostgreSQL with automated daily backups and point-in-time recovery when the selected plan supports it.
 - Target at least 30 days of database backup retention for production.
 - Keep an encrypted periodic logical backup in a separate provider/account so one provider failure or deletion does not remove every copy.
-- Enable object versioning or equivalent protection where available and maintain a separate recovery plan for object storage; database backups do not contain the uploaded file bodies.
+- Treat immutable design-revision keys as revision history, not as a backup. Cloudflare R2 does not support S3 bucket versioning.
+- Copy important file objects to a separate restricted backup bucket, account or provider. Preserve their keys, hashes and retention metadata so a missing or corrupt primary object can be restored.
+- Apply the same access controls, legal holds and 60-day post-completion deletion deadline to backup copies. A backup must not become a way to retain customer files beyond the approved period.
+- Database backups contain file metadata but not R2 object bodies, so restore procedures must cover PostgreSQL and object storage together.
 - Test a restore at least quarterly and before major database migrations.
 - Record the final recovery point objective (RPO) and recovery time objective (RTO) before production launch.
 
@@ -164,10 +170,10 @@ Use two email channels:
 | Frontend/backend | Next.js + NestJS                                                     | Approve before scaffolding             |
 | Data access      | PostgreSQL + Prisma                                                  | Approve before schema design           |
 | Object storage   | Cloudflare R2 for private files                                      | Approve before upload proof of concept |
-| Mixed orders     | Allowed, with one dispatch only after every item is ready            | Confirm with operations                |
+| Mixed orders     | One quote-gated payment and one dispatch after every item is ready    | Confirm `O-01` with operations         |
 | Email            | Business mail separated from Resend-based transactional mail         | Confirm domains and provider account   |
 | Production URLs  | `3d.altinone.com` and `api.3d.altinone.com`                      | Confirm DNS ownership                  |
-| Backups          | Daily + point-in-time recovery, 30-day target, separate logical copy | Confirm against hosting cost           |
+| Backups          | Database recovery plus a separate, retention-aware object copy       | Confirm backup target and hosting cost |
 
 The existing SRS decisions remain authoritative for printer/material scope, supported file formats, full payment, couriers, 60-day file retention, single shipment and cancellation policy. If the team changes one of those decisions, update the SRS and this document in the same pull request.
 
@@ -177,4 +183,6 @@ The existing SRS decisions remain authoritative for printer/material scope, supp
 - [NestJS modules](https://docs.nestjs.com/modules)
 - [Prisma ORM documentation](https://www.prisma.io/docs/orm)
 - [Cloudflare R2 S3 compatibility](https://developers.cloudflare.com/r2/get-started/s3/)
+- [Cloudflare R2 S3 API compatibility](https://developers.cloudflare.com/r2/api/s3/api/)
+- [Cloudflare R2 object lifecycles](https://developers.cloudflare.com/r2/buckets/object-lifecycles/)
 - [Cloudflare R2 presigned URLs](https://developers.cloudflare.com/r2/api/s3/presigned-urls/)
