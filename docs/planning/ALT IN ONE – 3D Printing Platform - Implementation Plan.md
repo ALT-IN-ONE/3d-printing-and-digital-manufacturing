@@ -11,6 +11,7 @@
 - Project Foundation and Technical Architecture (20 December 2026). It is authoritative for structure and stack.
 - Project Execution Plan. It provides the delivery method, work breakdown and quality approach.
 - Confirmed decisions D-001 to D-015.
+- `CONTRIBUTING.md`. It is authoritative for branch and pull-request workflow.
 
 ---
 
@@ -97,7 +98,9 @@ docs/
 
 ### 2.4 Branching and environments
 
-Use trunk-based development: short-lived feature branches merge into an always-deployable `main`. A merge to `main` deploys to staging (`staging-3d.altinone.com`). A tagged release with manual approval deploys to production (`3d.altinone.com` and `api.3d.altinone.com`). Development, staging and production use separate databases, buckets and secrets.
+Follow `CONTRIBUTING.md`: create each short-lived feature branch from the latest `dev`, merge it back into `dev` through an approved pull request, and never merge a feature branch directly into `main`. When `dev` is stable and verified, open a separate pull request from `dev` to `main`.
+
+For deployment, a merge to `dev` deploys to staging (`staging-3d.altinone.com`). The `main` branch contains production-ready code; a tagged release from `main`, with manual approval, deploys to production (`3d.altinone.com` and `api.3d.altinone.com`). Local or pull-request environments are used for development. Development, staging and production use separate databases, buckets and secrets.
 
 ---
 
@@ -105,16 +108,17 @@ Use trunk-based development: short-lived feature branches merge into an always-d
 
 ### 3.1 Conflicts found in the source documents
 
-| # | Issue | Proposed resolution |
-| --- | --- | --- |
-| C-1 | The execution plan suggests an R2 lifecycle rule for 60-day deletion. R2 lifecycle rules work from object age, not order completion, so files could be deleted while an order is still active. | Delete with an application job based on the order's completion date. Use lifecycle rules only for abandoned temporary uploads. |
-| C-2 | The architecture document suggests object versioning "where available". R2 does not implement S3 bucket versioning. | Use a new immutable key per revision, plus a scheduled copy to a second provider. Retention deletion must also reach that copy. |
-| C-3 | The execution plan's work breakdown puts printer and inventory management in week 13, but print jobs in weeks 10 to 12 depend on them. Roles and audit log also come late. | Roles and audit move to Phase 06. Printers and material stock move to Phase 20. |
-| C-4 | The execution plan mentions "partial vs full payment". | Full payment only (D-008, BR-020). |
-| C-5 | Refunds are blocked "after production start" in one place and "after payment or production" in the SRS. | Follow the SRS (BR-022). Have the wording legally reviewed. |
-| C-6 | Performance targets differ (API 2 s in the SRS; 500 ms average and p95 1 s in the execution plan). | SRS values are release gates. The tighter values are internal goals. |
-| C-7 | The execution plan targets a 4-hour recovery point. Daily backups alone allow up to 24 hours of loss. | Use point-in-time recovery and confirm the chosen database plan keeps a long enough window. |
-| C-8 | The execution plan reserves filament when a job is approved, but SRS FR-122 is a later-release item. | Keep it out of Release 1. Release 1 records actual consumption. |
+| # | Source status | Issue | Resolution or required action |
+| --- | --- | --- | --- |
+| C-1 | Resolved | The execution plan previously suggested an R2 lifecycle rule for the 60-day business deadline. | The architecture and execution plan now use an audited application job based on `retention_due_at`, calculated from order completion. Lifecycle rules may be used only for safe upload-age cases such as abandoned temporary uploads. |
+| C-2 | Resolved | The architecture previously suggested object versioning "where available", but R2 does not implement S3 bucket versioning. | The architecture and execution plan now require immutable revision keys plus a separate restricted backup copy. Retention deletion reaches both copies. |
+| C-3 | Partly resolved | Printer and production-inventory management were scheduled after the print jobs that depend on them; the execution plan also leaves roles and audit until weeks 13–14. | Printer and inventory foundations now precede manufacturing. This plan intentionally implements roles and audit in Phase 06. Update the execution-plan WBS if it must show the same detailed timing. |
+| C-4 | Resolved | The execution plan previously left partial versus full payment undecided. | The documents now require verified full payment only, following D-008 and BR-020. |
+| C-5 | Open in execution plan | Its open-issues wording says "no refund after production start", while BR-022 applies after payment or production begins. | Replace that execution-plan wording with BR-022 exactly, then obtain legal review of the terms and exceptional-refund process. This implementation plan follows BR-022. |
+| C-6 | Resolved by precedence | The SRS permits normal API requests up to 2 seconds, while the execution plan sets tighter placeholders. | NFR-002 is the release gate. The 500 ms average and p95 1-second values are internal performance goals and cannot replace the SRS requirement. |
+| C-7 | Open infrastructure decision | The execution plan targets a 4-hour recovery point, but daily snapshots alone can lose up to 24 hours of data. | Resolve O-14 by selecting and funding a database plan with point-in-time recovery and a sufficient recovery window, or approve a different RPO and update every document. |
+| C-8 | Open in execution plan | It still says to reserve production filament when a job is approved, while FR-122 is P2. | Remove manufacturing-job reservation from Release 1 in the execution plan. Keep actual material-consumption records; product-stock reservation remains required by FR-191. |
+| C-9 | Open in execution plan | Its branching section allows an unspecified trunk-based or GitFlow model and mentions an optional `staging` branch. | Replace it with the `CONTRIBUTING.md` flow: feature branch → `dev` → `main`. This implementation plan uses `dev` for staging deployment and tagged `main` releases for production. |
 
 ### 3.2 Open decisions
 
@@ -135,6 +139,7 @@ The defaults below are proposals so work can continue. The product owner should 
 | O-11 | Hosting for web and API | The API needs an always-running host for jobs. Vercel's Hobby tier is for non-commercial use, so budget for a paid tier or another host. Check how job polling affects database compute cost. | Phase 01 |
 | O-12 | Sign-in method | Server-side sessions in secure, HTTP-only cookies. | Phase 04 |
 | O-13 | Tax on quotations and receipts | Confirm with an accountant. | Phase 14 |
+| O-14 | Database recovery plan | Select a production plan with point-in-time recovery that can meet the proposed 4-hour RPO and retain at least 30 days of backups; otherwise approve and document a different RPO. | Phase 03 |
 
 ---
 
@@ -192,7 +197,7 @@ The defaults below are proposals so work can continue. The product owner should 
 - **Platform:** Create the pnpm and Turborepo workspace, shared lint, format and TypeScript settings, and Docker Compose services.
 - **Backend:** Scaffold NestJS with the thirteen module folders, configuration validation and a health endpoint.
 - **Frontend:** Scaffold Next.js with Tailwind, the shared UI package and layouts for public, customer and staff areas.
-- **CI:** On every pull request run lint, type check, tests, build and dependency audit. Protect `main`.
+- **CI:** On every pull request run lint, type check, tests, build and dependency audit. Protect both `dev` and `main`; require feature pull requests to target `dev` and release pull requests to flow from `dev` to `main`.
 
 **Requirements:** NFR-020, NFR-034, NFR-039.
 **Done when:** A fresh clone runs locally from the README, and a failing test blocks a merge.
@@ -206,10 +211,10 @@ The defaults below are proposals so work can continue. The product owner should 
 - Add security headers, a CORS allow-list, CSRF protection approach and a rate-limit middleware.
 - Add the background job runner and the email outbox.
 - Add a lint rule that blocks imports of another module's internals.
-- Turn on database backups now, and write the first restore notes.
+- Resolve O-14, turn on the selected database backups and point-in-time recovery, and write the first restore notes.
 
 **Requirements:** NFR-005, NFR-014, NFR-017, NFR-018, NFR-020, NFR-023, NFR-026, NFR-035, NFR-038.
-**Done when:** A merge to `main` appears on staging over HTTPS and a forced error shows up in Sentry.
+**Done when:** A merge to `dev` appears on staging over HTTPS and a forced error shows up in Sentry.
 
 ### Phase 04 — Domain design and proofs of concept
 **Week 2B** · **Goal:** Settle the data model and test the riskiest technology.
@@ -510,7 +515,7 @@ total    = sum of lines + delivery + other charges + tax (if applicable)
 - Daily retention job: delete design files 60 days after completion, apply O-07 to other cases, support legal holds, and log every deletion.
 - Dry-run report before the first live deletion. Purge backup copies too.
 - Export of a customer's order information.
-- Point-in-time recovery, at least 30 days of database backups, and an encrypted copy with a second provider.
+- Point-in-time recovery and the backup window approved in O-14, with at least 30 days targeted, plus an encrypted copy with a second provider.
 - Restore drill for database and files. Record recovery point and recovery time.
 
 **Requirements:** FR-046, NFR-021, NFR-023, NFR-024, NFR-051, NFR-052, NFR-053, NFR-055.
@@ -522,7 +527,7 @@ total    = sum of lines + delivery + other charges + tax (if applicable)
 - Review against OWASP Top 10 and ASVS level 1, with level 2 checks for payments.
 - Run dependency, static and OWASP ZAP scans. Re-test authorisation on every endpoint.
 - Load test with k6, starting at 100 concurrent users, including uploads.
-- Check page and API targets, slow queries and indexes.
+- Use NFR-002's 2-second normal-API limit as the release gate. Treat 500 ms average and p95 1 second as internal goals; also check page targets, slow queries and indexes.
 - Accessibility (axe and keyboard) and browser tests on desktop and mobile.
 - Feature freeze at the end of this phase.
 
@@ -563,7 +568,7 @@ total    = sum of lines + delivery + other charges + tax (if applicable)
 | Unit | Pricing, state machines, permissions, stock and payment rules | Every pull request |
 | API integration | Endpoints with a real PostgreSQL database, including refusal cases | Every pull request |
 | Provider contract | PayHere, email, storage and courier adapters with stubs | Every pull request |
-| End to end (Playwright) | Critical journeys behind AC-001 to AC-021 | Smoke set on merge; full set nightly |
+| End to end (Playwright) | Critical journeys behind AC-001 to AC-021 | Smoke set on merge to `dev`; full set nightly |
 | Security, load, accessibility | Phase 28, with automated scans from Phase 03 | Continuous and pre-release |
 | Acceptance | Product owner scripts on staging | Phase 29, and at each milestone |
 
