@@ -12,6 +12,8 @@ Thank you for contributing to the 3D Printing & Digital Manufacturing project. F
 
 Always create a new branch from the latest version of `dev`.
 
+Feature branches must follow `dev`, not `main`. Do not routinely pull or merge `main` into a feature branch.
+
 1. Switch to `dev`:
 
    ```bash
@@ -73,16 +75,25 @@ Code must satisfy the project's automated checks and review requirements before 
 
 ## Pull Request Workflow
 
-1. Push your feature branch to GitHub:
+1. Before opening a pull request, update your feature branch with the latest `dev`:
+
+   ```bash
+   git fetch origin
+   git merge origin/dev
+   ```
+
+   Resolve any conflicts and run the relevant tests before continuing.
+
+2. Push your feature branch to GitHub:
 
    ```bash
    git push -u origin <github-username>/<feature-name>
    ```
 
-2. Open a pull request with your feature branch as the source and `dev` as the target.
-3. Clearly describe what was changed and how it was tested.
-4. Address review comments and make sure all required checks pass.
-5. Merge the pull request into `dev` only after it is approved.
+3. Open a pull request with your feature branch as the source and `dev` as the target.
+4. Clearly describe what was changed and how it was tested.
+5. Address review comments and make sure all required checks pass.
+6. Merge the pull request into `dev` only after it is approved.
 
 Do not merge a feature branch directly into `main`.
 
