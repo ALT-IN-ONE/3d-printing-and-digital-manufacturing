@@ -51,11 +51,11 @@ We organize work into phases and milestones with clear criteria:
 
    - *Discovery & Prototyping:* Submit the PayHere merchant application in Week 1, begin sandbox onboarding, and verify critical tech (3D viewer library, file upload limits, payment callbacks).
    - *Environment Setup:* Repo structure, CI/CD pipelines, dev/staging environments, database.
-   - *Core Functionality (Iteration 1):* Customer login/guest, simple order request (single item, upload STL), admin viewing order. **Goal:** End-to-end flow from request to staff-view with no production steps.
+   - *Core Functionality (Iteration 1):* Customer login/guest, staff roles and permissions, audit foundations, simple order request (single item, upload STL), and admin viewing. **Goal:** A secured and auditable end-to-end flow from request to staff view with no production steps.
    - *Iteration 2:* CAD/upload workflows – implement design versioning, model preview, approval cycle. Quotation and payment pipeline (stubbed). Print job structure. **Goal:** Customer can submit request and approve design, staff can generate and send quote, customer can (test) pay.
    - *Iteration 3:* Product catalog and cart, product and production inventory foundations, internal printer configuration, shipping addresses, and order tracking skeleton. **Goal:** Customers can buy printers/filaments, combine them with custom prints in one draft order, and—subject to approval of `O-01`—pay the unified total after the custom quotation is approved.
    - *Iteration 4:* Manufacturing details – staff can create print jobs, record attempts, perform QC. Inventory consumption tracking. Courier recording. **Goal:** All internal manufacturing steps work as per SRS, and customer sees combined status “in production/out for delivery” notifications.
-   - *Iteration 5:* Administration & Reports – user management, role permissions, audit log, basic dashboard. **Goal:** Admin features to manage users, printers, inventory, and to view key metrics/reports.
+   - *Iteration 5:* Administration & Reports – management screens, basic dashboard and operational reports built on the earlier role and audit foundations. **Goal:** Admin features to manage users, printers and inventory and to view key metrics and reports.
    - *Pre-Launch Checklist:* Full regression test, security audit, performance test. Complete documentation, train staff on workflow.
 
    **Entry criteria:** Approved SRS, architecture and environment ready.**Exit criteria:** All must/should requirements (FR & NFR) implemented and tested (see Acceptance Criteria in SRS). Production-like demo to stakeholders showing full user journey (guest or logged-in).
@@ -89,17 +89,19 @@ Below is a **sample WBS** for Phase 1 (core platform). It shows high-level deli
 | 2.2              | API contract (OpenAPI spec) for core flows     | 2.0                    | Week 2–3                             |
 | 3.0              | *Core Platform Development*                  | 2.1, 2.2               | Week 3–6                             |
 | 3.1              | User accounts (registration, login)            | 2.2                    | Week 3–4                             |
-| 3.2              | Order request (model upload, basic details)    | 3.1                    | Week 4–5                             |
-| 3.3              | Admin order review interface                   | 3.2                    | Week 5–6                             |
-| 4.0              | *Design & Quotation*                         | 3.2, 3.3               | Week 6–8                             |
-| 4.1              | Design versioning (upload, preview, approval)  | 3.2                    | Week 6–7                             |
+| 3.2              | Staff roles and permission enforcement         | 3.1                    | Week 4                               |
+| 3.3              | Audit-log foundation                           | 3.2                    | Week 4–5                             |
+| 3.4              | Order request (model upload, basic details)    | 3.1                    | Week 4–5                             |
+| 3.5              | Admin order review interface                   | 3.2, 3.4               | Week 5–6                             |
+| 4.0              | *Design & Quotation*                         | 3.4, 3.5               | Week 6–8                             |
+| 4.1              | Design versioning (upload, preview, approval)  | 3.4                    | Week 6–7                             |
 | 4.2              | Price estimation and quotation module          | 4.1                    | Week 7–8                             |
 | 4.3              | Customer review and approve quote              | 4.2                    | Week 8                                |
-| 5.0              | *Product Catalog & Shopping*                 | 3.1, 3.2               | Week 8–10                            |
+| 5.0              | *Product Catalog & Shopping*                 | 3.1, 3.4               | Week 8–10                            |
 | 5.1              | Product catalog (printers, filament, etc.)     | 3.1                    | Week 8–9                             |
 | 5.2              | Shopping cart, checkout (PayHere + bank)       | 5.1, 4.3               | Week 9–10                            |
 | 5.3              | Payment verification & invoice generation      | 5.2                    | Week 10                               |
-| 5.4              | Printer and production-inventory management    | 3.3, 5.1               | Week 9–10                            |
+| 5.4              | Printer and production-inventory management    | 3.3, 3.5, 5.1          | Week 9–10                            |
 | 6.0              | *Manufacturing Workflow*                     | 4.3, 5.3, 5.4          | Week 10–12                           |
 | 6.1              | Print job creation and assignment              | 4.3, 5.3, 5.4          | Week 10–11                           |
 | 6.2              | Print attempts, failure recording              | 6.1                    | Week 11–12                           |
@@ -107,11 +109,10 @@ Below is a **sample WBS** for Phase 1 (core platform). It shows high-level deli
 | 7.0              | *Shipping & Delivery*                        | 6.3, 5.3               | Week 12–13                           |
 | 7.1              | Courier dispatch (SriPost/Koombiyo manual)     | 6.3                    | Week 12–13                           |
 | 7.2              | Order tracking interface (customer)            | 7.1                    | Week 13                               |
-| 8.0              | *Administration & Reports*                   | 3.3, 5.1               | Week 13–14                           |
-| 8.1              | User/role management                           | 3.3                    | Week 13                               |
-| 8.2              | Audit log and dashboards                       | 8.1, 5.4               | Week 14                               |
-| 9.0              | *Testing, UAT & Deployment*                  | 3.0–8.2               | Week 14–15                           |
-| 9.1              | Integration and system testing                 | 3.0–8.2               | Week 14                               |
+| 8.0              | *Administration & Reports*                   | 3.3, 3.5, 5.1          | Week 13–14                           |
+| 8.1              | Dashboards and operational reports             | 3.3, 5.4               | Week 13–14                           |
+| 9.0              | *Testing, UAT & Deployment*                  | 3.0–8.1               | Week 14–15                           |
+| 9.1              | Integration and system testing                 | 3.0–8.1               | Week 14                               |
 | 9.2              | User acceptance testing / bug fixing           | 9.1                    | Week 15                               |
 | 9.3              | Final security audit and performance test      | 9.1                    | Week 15                               |
 | 9.4              | Production deployment & go-live                | 9.2, 9.3               | End of Week 15                        |
@@ -152,8 +153,8 @@ With the foundational documents set, we proceed to detailed architecture and des
 ## Environment and Configuration
 
 - **Repository Setup:** Use a monorepo with pnpm workspaces and Turborepo (as per architecture). Separate packages for frontend (`apps/web`), backend API (`apps/api`), shared contracts/types (`packages/contracts`), and shared code (utils, config). Use linting (ESLint) and formatting (Prettier) rules across the repo.
-- **Branching Strategy:** Adopt trunk-based or GitFlow as appropriate. A simple model: `main` branch always deployable (CI passes), feature branches for new work, pull requests for review. Tag releases (e.g. `v1.0.0`).
-- **Environment Separation:** Maintain separate development, staging and production environments. For example: `dev` and `staging` branches deploy to test servers; `main` deploys to production. Use environment variables to differentiate (API URLs, DB creds, API keys). Sensitive values (DB passwords, PayHere keys) will be stored in a secure secrets store or CI secrets, never in code.
+- **Branching Strategy:** Follow `CONTRIBUTING.md`: create each short-lived feature branch from the latest `dev`, merge it into `dev` through an approved pull request, and never merge a feature branch directly into `main`. After the integrated changes are verified, open a separate release pull request from `dev` to `main`. The required flow is `github-username/feature-name -> dev -> main`.
+- **Environment Separation:** Use local or pull-request environments for development. A merge to `dev` deploys the shared staging environment, while a tagged release from production-ready `main` deploys to production after manual approval. Development, staging and production use separate databases, buckets, API credentials and secrets. Sensitive values are stored in a secure secrets store or CI secrets, never in code.
 - **Infrastructure as Code (IaC):** For infrastructure (e.g. database provisioning, bucket setup), use IaC tools if possible (e.g. Terraform, Pulumi) to avoid manual steps. Document all required infrastructure and services.
 - **Data Storage:** Use PostgreSQL for relational data, provisioned on Neon (or Supabase). For file uploads (models, drawings, images), use Cloudflare R2 (S3-compatible). All uploaded files are private and served only through short-lived signed URLs. Store each revision under a new key. Record a deletion deadline 60 days after order completion and enforce it with an audited scheduled job; do not use an object-age R2 lifecycle rule for this deadline.
 - **Email and Notifications:** Use Resend (or similar) for transactional email. Set up SPF/DKIM records for the domain to avoid spam filters. Prepare email templates (order confirmation, quote notification, etc.) with variables.
@@ -200,8 +201,8 @@ All tests will run in CI on every PR. We enforce a policy that critical pipeline
 We will build automated pipelines using **GitHub Actions**:
 
 - **Build & Test:** On push/PR to any branch, run linter, unit tests, and code quality checks. Failing builds block merges.
-- **Deploy to Dev/Staging:** On merge to `dev` branch, deploy the latest code to a development environment (e.g. a dev server or preview URL). On merge to `staging` (or after QA sign-off), deploy to a staging environment. Use container images or serverless as appropriate.
-- **Production Deploy:** Manual or protected trigger from `main` branch after a successful staging pass. We employ feature flags to hide incomplete features if needed.
+- **Deploy to Staging:** On merge to `dev`, deploy the integrated code to staging. Feature pull requests may receive isolated preview environments where practical. Use container images or serverless hosting as appropriate.
+- **Production Deploy:** After a successful staging pass, merge an approved release pull request from `dev` to `main`. A tagged release from `main` deploys to production through a manual or protected trigger. We employ feature flags to hide incomplete features if needed.
 - **Database Migrations:** The pipeline will run Prisma migrations on each deploy. We use a “migrate up” step carefully and have rollback SQL ready. We avoid destructive migrations.
 - **Rollback Strategy:** If deployment or migration fails, the pipeline must support quick rollback (e.g. a previous stable DB snapshot and code). We will test rollback procedures ahead of time.
 - **Canary/Blue-Green (Future):** Though not required at launch, we may plan for strategies where feasible (deploy new version to a subset of users or use blue/green staging) to minimize downtime.

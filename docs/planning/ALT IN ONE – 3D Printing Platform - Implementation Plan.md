@@ -106,19 +106,15 @@ For deployment, a merge to `dev` deploys to staging (`staging-3d.altinone.com`).
 
 ## 3. Settle these before they block work
 
-### 3.1 Conflicts found in the source documents
+### 3.1 Remaining conflicts in the source documents
 
-| # | Source status | Issue | Resolution or required action |
-| --- | --- | --- | --- |
-| C-1 | Resolved | The execution plan previously suggested an R2 lifecycle rule for the 60-day business deadline. | The architecture and execution plan now use an audited application job based on `retention_due_at`, calculated from order completion. Lifecycle rules may be used only for safe upload-age cases such as abandoned temporary uploads. |
-| C-2 | Resolved | The architecture previously suggested object versioning "where available", but R2 does not implement S3 bucket versioning. | The architecture and execution plan now require immutable revision keys plus a separate restricted backup copy. Retention deletion reaches both copies. |
-| C-3 | Partly resolved | Printer and production-inventory management were scheduled after the print jobs that depend on them; the execution plan also leaves roles and audit until weeks 13–14. | Printer and inventory foundations now precede manufacturing. This plan intentionally implements roles and audit in Phase 06. Update the execution-plan WBS if it must show the same detailed timing. |
-| C-4 | Resolved | The execution plan previously left partial versus full payment undecided. | The documents now require verified full payment only, following D-008 and BR-020. |
-| C-5 | Open in execution plan | Its open-issues wording says "no refund after production start", while BR-022 applies after payment or production begins. | Replace that execution-plan wording with BR-022 exactly, then obtain legal review of the terms and exceptional-refund process. This implementation plan follows BR-022. |
-| C-6 | Resolved by precedence | The SRS permits normal API requests up to 2 seconds, while the execution plan sets tighter placeholders. | NFR-002 is the release gate. The 500 ms average and p95 1-second values are internal performance goals and cannot replace the SRS requirement. |
-| C-7 | Open infrastructure decision | The execution plan targets a 4-hour recovery point, but daily snapshots alone can lose up to 24 hours of data. | Resolve O-14 by selecting and funding a database plan with point-in-time recovery and a sufficient recovery window, or approve a different RPO and update every document. |
-| C-8 | Open in execution plan | It still says to reserve production filament when a job is approved, while FR-122 is P2. | Remove manufacturing-job reservation from Release 1 in the execution plan. Keep actual material-consumption records; product-stock reservation remains required by FR-191. |
-| C-9 | Open in execution plan | Its branching section allows an unspecified trunk-based or GitFlow model and mentions an optional `staging` branch. | Replace it with the `CONTRIBUTING.md` flow: feature branch → `dev` → `main`. This implementation plan uses `dev` for staging deployment and tagged `main` releases for production. |
+Only unresolved conflicts are listed here. Remove an entry after the source documents are aligned and the required decision or review is complete.
+
+| # | Remaining conflict | Required action |
+| --- | --- | --- |
+| C-5 | The execution plan's open-issues wording says "no refund after production start", while BR-022 applies after payment or production begins. | Replace that execution-plan wording with BR-022 exactly, then obtain legal review of the terms and exceptional-refund process. This implementation plan follows BR-022. |
+| C-7 | The execution plan targets a 4-hour recovery point, but daily snapshots alone can lose up to 24 hours of data. | Resolve O-14 by selecting and funding a database plan with point-in-time recovery and a sufficient recovery window, or approve a different RPO and update every document. |
+| C-8 | The execution plan still says to reserve production filament when a job is approved, while FR-122 is P2. | Remove manufacturing-job reservation from Release 1 in the execution plan. Keep actual material-consumption records; product-stock reservation remains required by FR-191. |
 
 ### 3.2 Open decisions
 
