@@ -12,6 +12,7 @@
 - Project Execution Plan. It provides the delivery method, work breakdown and quality approach.
 - Confirmed decisions D-001 to D-015.
 - `CONTRIBUTING.md`. It is authoritative for branch and pull-request workflow.
+- [Implementation Readiness Register](<../decisions/Implementation Readiness Register.md>). It is the working source for unresolved decisions, conflicts, assumptions and external prerequisites.
 
 ---
 
@@ -105,6 +106,8 @@ For deployment, a merge to `dev` deploys to staging (`staging-3d.altinone.com`).
 ---
 
 ## 3. Settle these before they block work
+
+The [Implementation Readiness Register](<../decisions/Implementation Readiness Register.md>) consolidates all readiness items found across the project documents. The tables below are the implementation schedule's short view; keep them aligned with the register.
 
 ### 3.1 Remaining conflicts in the source documents
 
