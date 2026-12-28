@@ -47,14 +47,16 @@ These are assumptions, not confirmed facts. Re-plan if any of them is wrong.
 | Repository | TypeScript monorepo, pnpm workspaces and Turborepo |
 | Frontend | Next.js, React, Tailwind CSS (`apps/web`) |
 | Backend | NestJS modular monolith, REST and OpenAPI (`apps/api`) |
-| Database | PostgreSQL (Neon proposed) with Prisma |
+| Database | PostgreSQL on Neon (Free for test; Launch before real data) with Prisma |
 | Files | Private Cloudflare R2 buckets with short-lived signed URLs |
-| Payments | PayHere and manually verified bank transfer |
+| Hosting | Docker on Render Singapore; separate web and API/job services in production |
+| File backup | Private Backblaze B2 under separate credentials |
+| Payments | PayHere Lite initially and manually verified bank transfer |
 | Email | Resend behind an email-provider interface |
 | Background jobs | PostgreSQL-backed queue (for example pg-boss), so no Redis is needed at launch |
 | 3D preview | Three.js through React Three Fiber |
 | Testing | Vitest or Jest, Supertest, Playwright |
-| CI/CD and monitoring | GitHub Actions, Sentry or equivalent |
+| CI/CD and monitoring | GitHub Actions, Sentry, Better Stack and Umami Cloud |
 | Local development | Docker Compose: PostgreSQL, an S3-compatible store and a mail catcher |
 
 ### 2.1 Repository layout
@@ -111,15 +113,11 @@ The [Implementation Readiness Register](<../decisions/Implementation Readiness R
 
 ### 3.1 Remaining conflicts in the source documents
 
-Only unresolved conflicts are listed here. Remove an entry after the source documents are aligned and the required decision or review is complete.
+None currently. Named decisions are recorded as confirmed while overall architecture approval remains transparently tracked as G-01; that is an approval gate, not a source-document conflict.
 
-| # | Remaining conflict | Required action |
-| --- | --- | --- |
-| C-4 | The architecture is still marked “Proposed for team approval”, while this implementation plan uses it as the technical baseline. | Resolve G-01: approve or amend the architecture, record the date, and keep the status consistent in both documents. |
+### 3.2 Decision schedule
 
-### 3.2 Open decisions
-
-The defaults below are proposals so work can continue. The product owner should confirm or change each one by the phase shown.
+Rows marked confirmed in the [Implementation Readiness Register](<../decisions/Implementation Readiness Register.md>) are implementation baselines. Other rows remain proposals and must be confirmed or changed by the phase shown. A later real-world change requires an explicit decision update and corresponding document changes.
 
 | ID | Question | Proposed default | Needed by |
 | --- | --- | --- | --- |
@@ -130,17 +128,17 @@ The defaults below are proposals so work can continue. The product owner should 
 | O-05 | How are delivery charges calculated? | Configurable table by courier, weight band and area. Collection is free. | Phase 17 |
 | O-06 | How long is shop stock reserved? | 30 minutes for PayHere, 48 hours for bank transfer. | Phase 16 |
 | O-07 | What happens to files on cancelled, rejected or unverified requests? | Delete 60 days after closure. Delete unverified guest uploads after 48 hours. Keep approval records and file hashes. | Phase 08 |
-| O-08 | Upload limits | 100 MB per file, 10 files per item, configurable. | Phase 08 |
+| O-08 | Upload limits | **Confirmed:** 100 MB/customer file, 10 files/item, 300 MB/order, 300 MB/staff file, 50 MB browser preview; expanded 3MF 500 MB/1,000 entries. All configurable. | Phase 08 |
 | O-09 | Quotation validity | 14 days. | Phase 14 |
 | O-10 | Do STL and OBJ files use millimetres? These formats do not reliably state units. | Assume mm, show the dimensions and ask the customer to confirm. | Phase 09 |
-| O-11 | Hosting for web and API | The API needs an always-running host for jobs. Vercel's Hobby tier is for non-commercial use, so budget for a paid tier or another host. Check how job polling affects database compute cost. | Phase 01 |
-| O-12 | Customer sign-in and account linking | Implement email/password and Google. Same verified normalized email links to one account; different emails require authenticated explicit linking. Keep password reset and email/password access during Google outages. | Phases 04/05 |
+| O-11 | Hosting for web and API | **Confirmed:** Docker on Render Singapore. Staging uses free web/API services and one five-minute cron task; production uses always-on web and API/job services. Monthly infrastructure ceiling USD 60. | Phase 01/03 |
+| O-12 | Customer sign-in and account linking | **Confirmed:** email/password plus Google keyed by `sub`, with the authority, verification, unverified-account invalidation, notification, guest-order and staff restrictions in the SRS and architecture. | Phases 04/05 |
 | O-13 | Tax on quotations and receipts | Confirm with an accountant. | Phase 14 |
-| O-14 | Database recovery plan | Select a production plan with point-in-time recovery that can meet the proposed 4-hour RPO and retain at least 30 days of backups; otherwise approve and document a different RPO. | Phase 03 |
-| O-15 | Separate object backup | Select the second storage account/provider and confirm encryption, access, restore checks and retention-aware deletion. | Design before Phase 08; operate by Phase 27 |
-| O-16 | Email, analytics and monitoring | Select providers and define domains, privacy settings, retention and sensitive-data exclusions. | Phase 03/07 |
-| O-17 | Malware scanning | Select a scanner/hosting method or approve a controlled alternative that prevents unsafe staff downloads. | Phase 08 |
-| O-18 | Launch load and service levels | Approve expected users/uploads/orders, alerts and availability targets so performance tests represent the real launch. | Phase 28 |
+| O-14 | Database recovery plan | **Confirmed:** Neon Launch before real data, seven-day PITR, encrypted exports every four hours, 2-day four-hourly/30-day daily retention, RPO 4 hours and RTO 2 hours. | Phase 03/27 |
+| O-15 | Separate object backup | **Confirmed:** nightly R2-to-private-B2 copy with separate credentials, hash checks, quarterly restore and retention-aware version deletion. | Design before Phase 08; operate by Phase 27 |
+| O-16 | Email, analytics and monitoring | **Confirmed:** Resend, Umami Cloud, Sentry and Better Stack, with `notify.3d.altinone.com`, SPF/DKIM/DMARC and strict sensitive-data exclusions. | Phase 03/07 |
+| O-17 | Unsafe uploads | **Confirmed:** quarantined allow-list/content checks and controlled staff handling; no dedicated ClamAV service at launch; never print customer G-code/settings. | Phase 08 |
+| O-18 | Launch load and service levels | **Confirmed:** 100 simultaneous browsers, five concurrent 100 MB uploads, 20 orders/day, 99.5% availability, named alert thresholds and Mon-Sat support hours. | Phase 28 |
 
 Each short row above is only a schedule pointer. The [Implementation Readiness Register](<../decisions/Implementation Readiness Register.md>) contains the complete situation, “what if” scenarios, current position, confirmation status and affected implementation work.
 
@@ -184,7 +182,7 @@ Each short row above is only a schedule pointer. The [Implementation Readiness R
 **Week 1A** · **Goal:** Remove blockers that have long lead times.
 
 - Approve the SRS, the architecture decisions (architecture document, section 10) and this plan.
-- Resolve O-11 and schedule owners for the other open decisions.
+- Record the confirmed O-11 hosting budget/owners and schedule owners for unresolved decisions.
 - Create the separate PayHere sandbox account and collect the business/bank documents required for the live application. Do not submit the production website/domain for live approval until the real catalogue, contact details and approved policies are public in Phase 07.
 - Record that `altinone.com` is owned through Porkbun, verify business-controlled registrar/DNS access and recovery contacts, and create GitHub, Cloudflare, database, Resend and Sentry accounts under business ownership.
 - Ask the product owner for pricing inputs (O-04) and confirm the printer delivery date.
@@ -208,13 +206,13 @@ Each short row above is only a schedule pointer. The [Implementation Readiness R
 ### Phase 03 — Staging, deployment and platform basics
 **Week 2A** · **Goal:** Deploy continuously from the start.
 
-- Set up staging hosting, database, private R2 bucket and secrets. Apply migrations from the pipeline.
+- Set up Render Singapore staging web/API services, one five-minute task cron, Neon test database, private R2 bucket and secrets. Apply migrations from the pipeline. Ensure only one scheduler targets the environment.
 - Add structured logs with request IDs and personal data masked, Sentry, and uptime checks.
 - Add standard API error format, input validation, pagination helpers and generated OpenAPI documentation.
 - Add security headers, a CORS allow-list, CSRF protection approach and a rate-limit middleware.
 - Add the background job runner and the email outbox.
 - Add a lint rule that blocks imports of another module's internals.
-- Resolve O-14, turn on the selected database backups and point-in-time recovery, and write the first restore notes.
+- Prepare the confirmed O-14 recovery configuration: Neon Launch before real customer data, seven-day point-in-time recovery and encrypted four-hourly exports to isolated B2. Write the first restore notes.
 
 **Requirements:** NFR-005, NFR-014, NFR-017, NFR-018, NFR-020, NFR-023, NFR-026, NFR-035, NFR-038.
 **Done when:** A merge to `dev` appears on staging over HTTPS and a forced error shows up in Sentry.
@@ -226,8 +224,8 @@ Each short row above is only a schedule pointer. The [Implementation Readiness R
 - Write state diagrams for order, order item, design version, quotation, payment, print job and fulfilment.
 - Sketch wireframes for the request form, order tracking, checkout and the staff order screen.
 - Run a short threat model for sign-in, guest access, uploads and payments.
-- **Proof of concept 1:** Preview real STL, OBJ and 3MF files and read their dimensions and volume.
-- **Proof of concept 2:** Upload a 100 MB file directly to R2 with a signed URL and progress bar.
+- **Proof of concept 1:** On desktop and phone, test binary STL, ASCII STL, OBJ, multi-part Bambu Studio 3MF, a broken file and a 100 MB file. If preview fails, prove the staff-generated dimensions/images fallback.
+- **Proof of concept 2:** Upload a 100 MB file directly to R2 with a signed URL and progress bar; verify phone, worker-memory and server-side actual-size behavior.
 - **Proof of concept 3:** PayHere sandbox checkout with a verified server callback on a public URL.
 - Decide O-01 and O-02. Include the confirmed O-12 identity and account-linking rules in the ERD and re-estimate the remaining phases.
 
@@ -237,7 +235,7 @@ Each short row above is only a schedule pointer. The [Implementation Readiness R
 ### Phase 05 — Customer accounts
 **Week 3A** · **Goal:** Secure registration and sign-in.
 
-- **Backend:** Registration, email verification, email/password login, Google OAuth/OIDC, logout, password reset, server-side session handling, Argon2 password hashing and rate limits. Enforce unique normalized verified email identities and link a newly authenticated provider to an existing account with that same verified email instead of creating a duplicate. Different-email linking requires an authenticated session and explicit confirmation.
+- **Backend:** Registration, email verification, email/password login, Google OIDC, logout, password reset, server-side session handling, Argon2 password hashing and rate limits. Key Google identities by `sub`. Auto-link only under FR-010's Google-authority rule; otherwise run our own email verification. Invalidate an unverified existing account's password and sessions before linking. Different-email linking requires an authenticated session and explicit confirmation. Notify customers when a method is added; never auto-claim guest orders or auto-link staff.
 - **Frontend:** Registration, login, verification, reset and Google sign-in screens with clear account-linking messages. Customers who began with Google can set a password after verifying ownership; email/password remains available if Google is unavailable.
 - **Notifications:** Email templates and delivery records for verification and reset. Configure SPF, DKIM and DMARC on the sending subdomain.
 - **QA:** Tests for expired or reused tokens and for not revealing whether an email is registered.
@@ -263,7 +261,7 @@ Each short row above is only a schedule pointer. The [Implementation Readiness R
 
 - Homepage, services, materials and technologies, portfolio, contact and enquiry form.
 - Turnaround information and service conditions, editable by staff.
-- Publish draft Terms, Privacy and Cancellation/Refund pages and send them for legal review.
+- Complete the repository [Terms and Conditions draft](<../legal/Terms and Conditions - Draft.md>) and [Privacy Policy draft](<../legal/Privacy Policy - Draft.md>), then create the Cancellation/Refund, Returns and delivery/collection text. Fill all marked business/legal items and send the complete set for qualified review before publication.
 - Submit the domain for PayHere approval once the pages are live.
 - Explain materials and printing terms in plain language. Add basic SEO metadata.
 
@@ -276,6 +274,8 @@ Each short row above is only a schedule pointer. The [Implementation Readiness R
 - Upload flow: request permission, upload to a temporary key, verify on the server, then promote to permanent storage.
 - Check extension, MIME type, file signature, size and count. Accept STL, 3MF and OBJ models, plus PDF and images as references.
 - Treat 3MF as an untrusted zip archive: limit expanded size and entry count.
+- Enforce the confirmed O-08 limits and 50 MB preview threshold. Quarantine until checks pass, safely parse XML, re-save images and provide a staff-assisted path for larger files.
+- Never execute uploaded content, submit customer files to public scanning sites, or send customer G-code/embedded settings to a printer. Administrator overrides are explicit and audited.
 - Store metadata, hash, owner and storage key. Issue short-lived signed downloads after an ownership check.
 - Record uploads, replacements and downloads. Add a progress bar and retry.
 - Scan files for malware before staff download where hosting allows; record the decision if it does not.
@@ -413,6 +413,7 @@ total    = sum of lines + delivery + other charges + tax (if applicable)
 - A late payment on an expired reservation is flagged for finance review, not fulfilled automatically.
 - The return page reads status from our database and never marks an order paid.
 - Request a separate domain approval and secret for each environment that needs one.
+- Start with PayHere Lite. Keep the current plan's per-payment/monthly limits configurable and route orders above the configured card limit to bank transfer. Re-check official rates/limits before release and review an upgrade as volume approaches the monthly threshold.
 
 **Requirements:** FR-130, FR-131, FR-132, FR-133, FR-134, FR-135, FR-136, FR-140, NFR-015, NFR-016, NFR-022, NFR-025.
 **Done when:** AC-005 passes; forged, altered and repeated callbacks change nothing.
@@ -420,7 +421,7 @@ total    = sum of lines + delivery + other charges + tax (if applicable)
 ### Phase 19 — Bank transfer, receipts and cancellation
 **Week 10A** · **Goal:** Complete the money flows.
 
-- Bank transfer instructions, proof upload, and finance approval or rejection with reference and amount.
+- Bank transfer instructions use the order reference. A receipt may be uploaded, but finance approves only after matching the bank statement. Enforce one use per bank transaction, assign a primary verifier and backup, target one business day and reconcile weekly.
 - Payment confirmation and receipt emails and documents.
 - D-014 cancellation/refund scenario matrix before and after payment or production, including fulfilment failure, defective/damaged goods, mixed orders and auditable exceptions.
 - Authorised, audited exceptional refunds recorded as new events.
@@ -518,7 +519,8 @@ total    = sum of lines + delivery + other charges + tax (if applicable)
 - Daily retention job: delete design files 60 days after completion, apply O-07 to other cases, support legal holds, and log every deletion.
 - Dry-run report before the first live deletion. Purge backup copies too.
 - Export of a customer's order information.
-- Point-in-time recovery and the backup window approved in O-14, with at least 30 days targeted, plus an encrypted copy with a second provider.
+- Seven-day Neon point-in-time recovery plus encrypted B2 exports every four hours, retaining four-hourly copies for two days and daily copies for 30 days.
+- Nightly new-object copy from R2 to isolated private B2, hash verification, deliberate B2 version lifecycle and a quarterly restore. Delete due primary and backup versions according to the published Privacy Policy.
 - Restore drill for database and files. Record recovery point and recovery time.
 
 **Requirements:** FR-046, NFR-021, NFR-023, NFR-024, NFR-051, NFR-052, NFR-053, NFR-055.
@@ -529,7 +531,7 @@ total    = sum of lines + delivery + other charges + tax (if applicable)
 
 - Review against OWASP Top 10 and ASVS level 1, with level 2 checks for payments.
 - Run dependency, static and OWASP ZAP scans. Re-test authorisation on every endpoint.
-- Load test with k6, starting at 100 concurrent users, including uploads.
+- Load test with k6 for 100 simultaneous browsers, five concurrent 100 MB uploads and the 20-orders/day workload. Verify the five-minute downtime, callback failure, 30-minute stuck-job, backup and email alerts.
 - Use NFR-002's 2-second normal-API limit as the release gate. Treat 500 ms average and p95 1 second as internal goals; also check page targets, slow queries and indexes.
 - Accessibility (axe and keyboard) and browser tests on desktop and mobile.
 - Feature freeze at the end of this phase.
@@ -554,7 +556,7 @@ total    = sum of lines + delivery + other charges + tax (if applicable)
 **Week 15B** · **Goal:** Launch safely.
 
 - Go/no-go review (section 7).
-- Provision production, DNS and certificates; switch to live PayHere credentials; configure alerts.
+- Provision production Render services in Singapore, Neon Launch, DNS and certificates; switch to live PayHere credentials; configure confirmed alerts and the USD 60 monthly infrastructure ceiling.
 - Back up, deploy the tagged release, run smoke tests and one small real payment.
 - Soft launch with a few friendly customers and monitor closely.
 - Agree support rota, holiday cover, rollback owner and the post-launch backlog.
@@ -641,7 +643,7 @@ Repeat orders, advanced scheduling, material reservation for jobs and failure an
 1. Hold the kickoff and record approvals.
 2. Create the PayHere sandbox, collect live-application documents and request the pricing spreadsheet.
 3. Confirm team members and module owners.
-4. Decide hosting (O-11).
+4. Provision the confirmed Render/Neon/R2 staging baseline and record account owners.
 5. Create the repository and the backlog for Phases 02 to 04.
 
 

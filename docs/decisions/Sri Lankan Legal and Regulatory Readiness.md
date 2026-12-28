@@ -57,6 +57,13 @@ For every row decide: allowed action, refundable components, calculation, eviden
 
 Public pages should clearly show the registered/trading identity, physical/postal address, phone/email, real goods/services, price basis, delivery limitations, warranty/support and complaint route. PayHere separately expects a complete live site with Terms, Return and Privacy policies plus business contact details.
 
+Working sources have now been started:
+
+- [Terms and Conditions - Draft](<../legal/Terms and Conditions - Draft.md>)
+- [Privacy Policy - Draft](<../legal/Privacy Policy - Draft.md>)
+
+They are intentionally marked **not approved for publication**. Complete their publication-blocker checklists, D-014 cancellation/refund matrix and the provider/retention data map before legal review and Phase 07 publication.
+
 ## 4. Electronic quotations and contracts
 
 The Electronic Transactions Act No. 19 of 2006, as amended by Act No. 25 of 2017, recognizes electronic contracts and electronic methods showing identity and intention. Implementation should preserve reliable evidence rather than only a mutable `accepted=true` field.
@@ -129,8 +136,8 @@ The Computer Crime Act No. 24 of 2007 addresses unauthorized access and related 
 
 | Approval | Owner | Status |
 | --- | --- | --- |
-| Data map, privacy notice, processor/cross-border review and retention schedule | Privacy/legal owner | Pending |
-| Consumer Terms, Returns, Delivery and D-014 cancellation/refund matrix | Business + legal owner | Pending |
+| Data map, [Privacy Policy draft](<../legal/Privacy Policy - Draft.md>), processor/cross-border review and retention schedule | Privacy/legal owner | Draft started; decisions/review pending |
+| [Terms and Conditions draft](<../legal/Terms and Conditions - Draft.md>), Returns, Delivery and D-014 cancellation/refund matrix | Business + legal owner | Draft started; decisions/review pending |
 | Electronic-contract formation point and evidence | Business + legal owner | Pending |
 | Entity/TIN/tax status and document requirements | Accountant | Pending |
 | PayHere live merchant/domain approval and refund operations | Finance + technical lead | Pending |

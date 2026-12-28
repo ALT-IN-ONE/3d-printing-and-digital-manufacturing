@@ -164,7 +164,7 @@ Displayed materials, services and products must reflect actual business capabili
 | ID     | Requirement                                                                                                                                 | Priority | Phase |
 | ------ | ------------------------------------------------------------------------------------------------------------------------------------------- | -------- | ----- |
 | FR-009 | The system shall allow customers to register with email/password or Google sign-in using their email address and required personal information. | Must     | P1    |
-| FR-010 | The system shall verify customer email addresses, accepting a trusted verified-email claim from Google after validating the provider response. | Must     | P1    |
+| FR-010 | The system shall verify customer email addresses and shall accept Google as authoritative for automatic account linking only for validated `@gmail.com` identities or validated Google Workspace identities with `email_verified` and `hd`; other addresses require the platform's own email verification. | Must     | P1    |
 | FR-011 | The system shall allow registered customers to log in and log out securely using email/password or Google sign-in.                           | Must     | P1    |
 | FR-012 | The system shall provide password reset for password credentials and let a Google-created customer set a password after verifying ownership. | Must     | P1    |
 | FR-013 | The system shall allow customers to manage their profile and contact information.                                                           | Should   | P1    |
@@ -174,7 +174,7 @@ Displayed materials, services and products must reflect actual business capabili
 | FR-017 | The system shall allow a guest customer to claim previous orders after registering and verifying ownership of the associated email address. | Must     | P1    |
 | FR-018 | The system shall prevent customers from accessing orders belonging to other customers.                                                      | Must     | P1    |
 
-Customers shall be able to register and sign in using either the existing email/password method or Google sign-in. Both methods must resolve to one customer account when they present the same verified, normalized email address, preserving that account’s orders, profile and saved addresses. When a customer first creates an account with one method and later uses the other with the same verified email, the system shall link the sign-in method to that existing account after successful authentication with the new provider; it shall not create a duplicate account. The system shall never merge accounts solely because unverified or different email strings appear similar. If emails differ, the customer must authenticate to the existing account and explicitly link the additional method, or verify the matching email before linking. Password reset remains available for password-based credentials, customers may set a password for a Google-created account after verifying ownership, and email/password sign-in remains available during Google outages. Staff accounts shall not use customer Google sign-in unless separately authorized by an administrator and protected by the staff authentication policy.
+Customers shall be able to register and sign in using email/password or Google sign-in. A Google identity is keyed by its stable `sub` claim, not its changeable email. Both methods resolve to one customer account only under the FR-010 authority rule. If the matching password account is unverified, its password and active sessions must be invalidated before linking to prevent early-registration takeover. Different emails may be linked only by a customer already authenticated to the existing account who explicitly confirms the addition. Send a security notification whenever a sign-in method is added. Normalize email by trimming surrounding whitespace and comparing case-insensitively only. Password reset remains available for password credentials, a Google-created customer may set a password after proving ownership, and email/password sign-in remains available during Google outages. Google sign-in never claims guest orders without the FR-017 confirmation. Staff accounts do not use automatic customer linking. Sessions are server-side and use secure, HTTP-only cookies.
 
 ### Guest order ownership
 
@@ -511,6 +511,10 @@ The platform must not rely only on the customer's browser returning to a success
 
 The system must not store raw card details.
 
+PayHere Lite is the initial online-payment plan. Store its per-payment and monthly receiving limits as configuration and verify current official values before release. If an order exceeds the configured card limit, offer bank transfer instead of attempting to split or bypass the limit. Review an upgrade as monthly card volume approaches the configured threshold.
+
+For bank transfer, the customer uses the order reference and may upload a receipt, but a receipt or screenshot is not proof of payment. Authorized finance staff confirm payment only by matching the deposit to the bank statement. A bank transaction reference may settle at most one payment. Assign a primary finance verifier and backup, target verification within one business day, retain the 48-hour stock reservation rule and reconcile the statement to system records weekly.
+
 Payment status changes must be appended to payment history with the source, timestamp and responsible system process or staff member. A previously recorded payment event must not be overwritten. Customers may request cancellation after payment or production begins. Refund eligibility and amount must be determined by the approved D-014 scenario policy, order state, costs already incurred and applicable legal obligations; the decision and any refund must be recorded.
 
 ## 3.13 Delivery and Courier Management
@@ -631,6 +635,8 @@ Non-functional requirements define the quality attributes and operational constr
 | NFR-006 | The system should optimize images and 3D previews for efficient browser loading.                                                                   | Should   |
 | NFR-007 | Price calculations should return results promptly for supported files and configurations.                                                          | Should   |
 
+Release load tests shall cover 100 simultaneous browsers, five concurrent 100 MB uploads and 20 new orders per day. These are the confirmed launch baseline and may be revised from measured production demand through a recorded decision.
+
 ## 4.2 Security
 
 | ID      | Requirement                                                                                                                                                         | Priority |
@@ -649,6 +655,8 @@ Non-functional requirements define the quality attributes and operational constr
 | NFR-019 | Administrative and financial actions shall be auditable.                                                                                                            | Must     |
 | NFR-020 | Secrets and credentials shall not be stored in source code or publicly accessible files.                                                                            | Must     |
 
+The initial configurable upload limits are 100 MB per customer file, 10 files per item, 300 MB per order, 300 MB per staff file and 50 MB for in-browser preview. A 3MF archive may expand to at most 500 MB and 1,000 entries. Larger files use a staff-assisted “Contact us” path. Uploads remain quarantined until content checks pass. Checks shall allow-list formats, inspect content rather than extensions alone, safely parse XML, bound decompression, re-save display images and never execute supplied content. Failed checks block access unless an administrator records an audited override. Customer G-code and embedded print settings shall never be sent to a printer, and customer files shall never be submitted to public scanning services.
+
 ## 4.3 Reliability and Availability
 
 | ID      | Requirement                                                                                                                                     | Priority |
@@ -660,6 +668,10 @@ Non-functional requirements define the quality attributes and operational constr
 | NFR-025 | The system shall prevent duplicate processing of payment callbacks and other retryable external events.                                         | Must     |
 | NFR-026 | The system should provide a clear error message when an operation fails.                                                                        | Must     |
 | NFR-027 | The initial production target should be at least 99.5% monthly application availability, excluding planned maintenance and third-party outages. | Should   |
+
+Operational support hours are Monday to Saturday, 09:00-18:00 Asia/Colombo. Alert the responsible team when the application is continuously unavailable for five minutes, a payment callback fails, a background job is stuck for 30 minutes, a backup fails or transactional email stops sending.
+
+Production recovery targets are RPO 4 hours and RTO 2 hours. Use seven days of Neon point-in-time recovery plus encrypted independent exports every four hours, keeping four-hourly copies for two days and daily copies for 30 days. Copy new R2 objects nightly to private Backblaze B2 storage under separate credentials, verify hashes and test a full database/object restore quarterly and before launch.
 
 ## 4.4 Scalability
 
@@ -715,6 +727,8 @@ Non-functional requirements define the quality attributes and operational constr
 | NFR-055 | The system should support export and retrieval of customer order information where required.                                                                                             | Should   |
 | NFR-056 | The system shall avoid collecting unnecessary personal information.                                                                                                                      | Must     |
 
+The 60-day file-deletion process applies to primary and backup object copies. Backblaze B2 version lifecycle must be configured and tested so deleted files do not remain indefinitely; any approved short recovery/safety window must be stated in the published Privacy Policy. Legal holds require authorization and audit evidence.
+
 ## 4.9 Auditability
 
 | ID      | Requirement                                                                                                                                                                   | Priority |
@@ -732,6 +746,8 @@ Non-functional requirements define the quality attributes and operational constr
 # 5. Printer-Dependent Requirements
 
 Some manufacturing functionality depends directly on internal printers and their capabilities. The initial internal manufacturing printer is the Bambu Lab X2D Combo, with expansion planned. Internal printer records are separate from catalogue products for printers offered for sale.
+
+Published specifications are only starting configuration. Before production acceptance, record the delivered unit's voltage, serial number, firmware, nozzle sizes, AMS configuration, warranty/repair route, spares and ventilation requirements, then benchmark each supported material for actual time and weight. Configure the verified smaller usable build envelope for jobs that use both nozzles.
 
 The platform should be designed to accommodate different printers rather than being developed around assumptions about one particular machine.
 
@@ -1303,8 +1319,12 @@ The system may communicate with external services.
 | --------------------------- | ---------------------------------------------------- | --------------------------------- |
 | PayHere                     | Online payment processing and verified callbacks     | P1                                |
 | Direct bank transfer        | Manually verified offline payment                    | P1                                |
-| Email service               | Verification, quotations, order updates and receipts | P1                                |
-| Object storage              | Private storage for customer models and images       | P1                                |
+| Resend                      | Verification, quotations, order updates and receipts | P1                                |
+| Cloudflare R2               | Private primary storage for customer models/images   | P1                                |
+| Backblaze B2                | Isolated database exports and object backup copies   | P1                                |
+| Google OpenID Connect       | Optional customer sign-in and verified account link  | P1                                |
+| Umami Cloud                 | Privacy-minimized product analytics                  | P1                                |
+| Sentry and Better Stack     | Error and uptime monitoring with sensitive-data redaction | P1                           |
 | 3D viewer/rendering library | Browser-based model previews                         | P1                                |
 | Slicing software            | Preparing models for manufacturing                   | Manual P1                         |
 | Printer management software | Printer monitoring and control                       | P3                                |
@@ -1340,6 +1360,9 @@ All integrations should be isolated behind suitable application interfaces so th
 19. AI-generated designs require human review.
 20. Production materials and saleable products must use separate stock purposes.
 21. Customer files and business designs must be handled confidentially.
+22. Render Singapore is the initial Docker runtime; staging may use sleeping services and a five-minute cron task, while production uses always-on web and API/job services.
+23. Neon Free is test-only; Neon Launch must be enabled before real customer data.
+24. Provider pricing, quotas and plan limits are configuration and must be re-verified before production activation.
 
 ---
 
