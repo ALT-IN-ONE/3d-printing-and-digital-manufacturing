@@ -4,7 +4,7 @@
 **Date:** 20 December 2026
 **Scope:** Phase 1 platform foundation
 
-This document turns the [Software Requirements Specification](<docs\requirements\3D Printing & Digital Manufacturing Platform SRS.md>) into a practical technical direction. The team should use it to confirm the architecture, stack, module boundaries, data approach and operational services before implementation begins.
+This document turns the [Software Requirements Specification](<../requirements/3D Printing & Digital Manufacturing Platform SRS.md>) into a practical technical direction. The team should use it to confirm the architecture, stack, module boundaries, data approach and operational services before implementation begins.
 
 ## 1. Recommended foundation
 
@@ -36,7 +36,7 @@ Do not begin with microservices. They would add service deployment, networking, 
 | Database            | **PostgreSQL**                                                               | Strong relational constraints, transactions, indexing and joins for orders, payments, inventory and manufacturing records.                                      |
 | ORM                 | **Prisma**                                                                   | Type-safe database access, reviewed migrations and productive TypeScript development. Raw SQL remains available for complex reporting or constraints.           |
 | File storage        | **Cloudflare R2** through its S3-compatible API                              | Private buckets and short-lived signed upload/download URLs fit customer models, drawings, previews and documents while keeping the application portable.       |
-| Payments            | **PayHere + direct bank transfer**                                           | Matches the finalized business decision. PayHere callbacks must be authenticated and processed idempotently; transfers require staff verification.              |
+| Payments            | **PayHere + direct bank transfer**                                           | Matches the adopted business decision. PayHere callbacks must be authenticated and processed idempotently; transfers require staff verification.                |
 | Transactional email | **Resend**, behind an email-provider interface                               | Suitable for verification, quotation, order and payment messages without coupling business workflows to one provider.                                           |
 | Monitoring          | **Sentry or equivalent**                                                     | Captures frontend/backend errors and release regressions before customers report them.                                                                          |
 | Product analytics   | **Google Analytics 4**, or **Plausible/Umami** if privacy is preferred | Measures traffic, product interest, upload funnel and checkout conversion. Never send customer model names, file contents or sensitive order data.              |
@@ -69,7 +69,7 @@ Do not create a shared package for general business logic. Business rules should
 
 | Module                 | Responsibility                                                                                        |
 | ---------------------- | ----------------------------------------------------------------------------------------------------- |
-| Identity & Access      | Customer/staff accounts, authentication, email verification, roles and permissions                    |
+| Identity & Access      | Customer/staff accounts, email/password and optional Google authentication, email verification, account linking, sessions, roles and permissions |
 | Customers              | Profiles, addresses, guest customers and verified guest-order claims                                  |
 | Catalogue              | Services, retail products, variants, SKUs, categories, product images and price history               |
 | Cart & Checkout        | Guest/account carts, checkout validation, product availability and order creation                     |
@@ -148,7 +148,7 @@ Use **Cloudflare R2** as the default object store. Keep only file metadata, owne
 
 ## 9. Domains, email and environment separation
 
-The proposed public names are suitable:
+ALT IN ONE already owns `altinone.com`, registered through Porkbun. Before deployment, verify that at least two business-controlled administrators can access the registrar and DNS account, recovery details are current, and the required records can be changed. The proposed public names are:
 
 | Purpose     | Production name                 |
 | ----------- | ------------------------------- |
@@ -172,10 +172,11 @@ Use two email channels:
 | Object storage   | Cloudflare R2 for private files                                      | Approve before upload proof of concept |
 | Mixed orders     | One quote-gated payment and one dispatch after every item is ready    | Confirm `O-01` with operations         |
 | Email            | Business mail separated from Resend-based transactional mail         | Confirm domains and provider account   |
-| Production URLs  | `3d.altinone.com` and `api.3d.altinone.com`                      | Confirm DNS ownership                  |
+| Production URLs  | `3d.altinone.com` and `api.3d.altinone.com`                      | Parent domain owned; verify shared DNS access before deployment |
+| Customer sign-in | Email/password remains required; Google sign-in may be added after `O-12` defines account-linking and recovery behavior | Pending `O-12` |
 | Backups          | Database recovery plus a separate, retention-aware object copy       | Confirm backup target and hosting cost |
 
-The existing SRS decisions remain authoritative for printer/material scope, supported file formats, full payment, couriers, 60-day file retention, single shipment and cancellation policy. If the team changes one of those decisions, update the SRS and this document in the same pull request.
+The existing SRS decisions remain authoritative for printer/material scope, supported file formats, full payment, couriers, 60-day file retention and single shipment. D-014 adopts cancellation requests but still needs the detailed refund-policy matrix, and D-015 still needs minimum-printing-fee values. If the team changes an adopted direction, update the decision record, SRS and this document in the same pull request.
 
 ## References
 

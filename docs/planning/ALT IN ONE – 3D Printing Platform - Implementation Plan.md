@@ -10,9 +10,10 @@
 - Software Requirements Specification (SRS), version 1.1. It is authoritative for requirements.
 - Project Foundation and Technical Architecture (20 December 2026). It is authoritative for structure and stack.
 - Project Execution Plan. It provides the delivery method, work breakdown and quality approach.
-- Confirmed decisions D-001 to D-015.
+- Adopted business directions D-001 to D-015; D-014 cancellation/refund details and D-015 minimum-printing-fee values are still pending.
 - `CONTRIBUTING.md`. It is authoritative for branch and pull-request workflow.
 - [Implementation Readiness Register](<../decisions/Implementation Readiness Register.md>). It is the working source for unresolved decisions, conflicts, assumptions and external prerequisites.
+- [Sri Lankan Legal and Regulatory Readiness](<../decisions/Sri Lankan Legal and Regulatory Readiness.md>). It is the working checklist for legal and accounting review, not legal advice.
 
 ---
 
@@ -34,9 +35,8 @@ These are assumptions, not confirmed facts. Re-plan if any of them is wrong.
 | A product owner is available within one working day for decisions. | Phases wait on business rules. |
 | An operator can provide printer, pricing and workflow knowledge. | Pricing and manufacturing screens will be guesses. |
 | The Bambu Lab X2D Combo is on site before Phase 29. | The physical dry run and pricing calibration move. |
-| Sri Lankan public and Poya holidays are not deducted. | Check the 2027 calendar in Phase 01 and adjust dates. |
 
-**Schedule warning.** The scope is large for 15 weeks and the plan has no spare phases. Section 8 lists what to cut first. Phase 30 also ends just before the Sinhala and Tamil New Year holidays, so treat 9 April as a soft launch and announce publicly after the holidays.
+**Schedule warning.** The scope is large for 15 weeks and the plan has no spare phases. Delivery dates are flexible; re-plan when actual capacity or technical findings change. Section 8 lists optional scope that can be deferred first.
 
 ---
 
@@ -115,9 +115,7 @@ Only unresolved conflicts are listed here. Remove an entry after the source docu
 
 | # | Remaining conflict | Required action |
 | --- | --- | --- |
-| C-5 | The execution plan's open-issues wording says "no refund after production start", while BR-022 applies after payment or production begins. | Replace that execution-plan wording with BR-022 exactly, then obtain legal review of the terms and exceptional-refund process. This implementation plan follows BR-022. |
-| C-7 | The execution plan targets a 4-hour recovery point, but daily snapshots alone can lose up to 24 hours of data. | Resolve O-14 by selecting and funding a database plan with point-in-time recovery and a sufficient recovery window, or approve a different RPO and update every document. |
-| C-8 | The execution plan still says to reserve production filament when a job is approved, while FR-122 is P2. | Remove manufacturing-job reservation from Release 1 in the execution plan. Keep actual material-consumption records; product-stock reservation remains required by FR-191. |
+| C-4 | The architecture is still marked “Proposed for team approval”, while this implementation plan uses it as the technical baseline. | Resolve G-01: approve or amend the architecture, record the date, and keep the status consistent in both documents. |
 
 ### 3.2 Open decisions
 
@@ -136,9 +134,15 @@ The defaults below are proposals so work can continue. The product owner should 
 | O-09 | Quotation validity | 14 days. | Phase 14 |
 | O-10 | Do STL and OBJ files use millimetres? These formats do not reliably state units. | Assume mm, show the dimensions and ask the customer to confirm. | Phase 09 |
 | O-11 | Hosting for web and API | The API needs an always-running host for jobs. Vercel's Hobby tier is for non-commercial use, so budget for a paid tier or another host. Check how job polling affects database compute cost. | Phase 01 |
-| O-12 | Sign-in method | Server-side sessions in secure, HTTP-only cookies. | Phase 04 |
+| O-12 | Sign-in and account-linking method | Keep email/password. Optionally add Google sign-in, using server-side sessions in secure HTTP-only cookies. Decide how an existing email account is linked, how Google-only users recover access, and whether staff accounts may use Google. | Phase 04 |
 | O-13 | Tax on quotations and receipts | Confirm with an accountant. | Phase 14 |
 | O-14 | Database recovery plan | Select a production plan with point-in-time recovery that can meet the proposed 4-hour RPO and retain at least 30 days of backups; otherwise approve and document a different RPO. | Phase 03 |
+| O-15 | Separate object backup | Select the second storage account/provider and confirm encryption, access, restore checks and retention-aware deletion. | Design before Phase 08; operate by Phase 27 |
+| O-16 | Email, analytics and monitoring | Select providers and define domains, privacy settings, retention and sensitive-data exclusions. | Phase 03/07 |
+| O-17 | Malware scanning | Select a scanner/hosting method or approve a controlled alternative that prevents unsafe staff downloads. | Phase 08 |
+| O-18 | Launch load and service levels | Approve expected users/uploads/orders, alerts and availability targets so performance tests represent the real launch. | Phase 28 |
+
+Each short row above is only a schedule pointer. The [Implementation Readiness Register](<../decisions/Implementation Readiness Register.md>) contains the complete situation, “what if” scenarios, current position, confirmation status and affected implementation work.
 
 ---
 
@@ -181,8 +185,8 @@ The defaults below are proposals so work can continue. The product owner should 
 
 - Approve the SRS, the architecture decisions (architecture document, section 10) and this plan.
 - Resolve O-11 and schedule owners for the other open decisions.
-- Start the PayHere merchant application and ask PayHere which business documents and website pages they require.
-- Confirm DNS control of `altinone.com`. Create GitHub, Cloudflare, database, Resend and Sentry accounts under business ownership.
+- Create the separate PayHere sandbox account and collect the business/bank documents required for the live application. Do not submit the production website/domain for live approval until the real catalogue, contact details and approved policies are public in Phase 07.
+- Record that `altinone.com` is owned through Porkbun, verify business-controlled registrar/DNS access and recovery contacts, and create GitHub, Cloudflare, database, Resend and Sentry accounts under business ownership.
 - Ask the product owner for pricing inputs (O-04) and confirm the printer delivery date.
 - Create the backlog, risk register, traceability matrix (seeded from Appendix A) and the first decision records.
 - Name an owner for each module and for release approval.
@@ -233,8 +237,8 @@ The defaults below are proposals so work can continue. The product owner should 
 ### Phase 05 — Customer accounts
 **Week 3A** · **Goal:** Secure registration and sign-in.
 
-- **Backend:** Registration, email verification, login, logout, password reset, session handling, Argon2 password hashing and rate limits.
-- **Frontend:** Registration, login, verification and reset screens with clear validation messages.
+- **Backend:** Registration, email verification, login, logout, password reset, session handling, Argon2 password hashing and rate limits. If O-12 approves Google sign-in, add Google OAuth/OIDC behind the same account and session model with explicit safe account linking.
+- **Frontend:** Registration, login, verification and reset screens with clear validation messages. Show Google sign-in only after its client configuration, privacy wording and fallback behavior are approved.
 - **Notifications:** Email templates and delivery records for verification and reset. Configure SPF, DKIM and DMARC on the sending subdomain.
 - **QA:** Tests for expired or reused tokens and for not revealing whether an email is registered.
 
@@ -418,7 +422,7 @@ total    = sum of lines + delivery + other charges + tax (if applicable)
 
 - Bank transfer instructions, proof upload, and finance approval or rejection with reference and amount.
 - Payment confirmation and receipt emails and documents.
-- Cancellation rules before and after payment or production; non-refundable by default.
+- D-014 cancellation/refund scenario matrix before and after payment or production, including fulfilment failure, defective/damaged goods, mixed orders and auditable exceptions.
 - Authorised, audited exceptional refunds recorded as new events.
 - Release reserved stock on eligible cancellation.
 
@@ -600,7 +604,7 @@ A phase that misses its check carries over. If the project is two phases behind,
 
 ### 8.2 Cut list, in order
 
-These are all "Should" priority in the SRS, so deferring them does not drop a "Must".
+A **cut list** is a pre-agreed order for postponing optional features when the schedule slips. It prevents an urgent, unreviewed scope decision late in delivery. These entries are all "Should" priority in the SRS, so deferring them does not drop a "Must". The product owner must approve any cut and record the target follow-up release.
 
 1. Reports beyond the dashboard (FR-165, FR-166, FR-167, FR-169). Keep the permission restrictions on cost data.
 2. Portfolio and service information editing (FR-005, FR-007): use static content.
@@ -617,7 +621,7 @@ Never cut payment verification, authorisation, private file handling, the dispat
 | Risk | Likelihood / impact | Mitigation | Watch from |
 | --- | --- | --- | --- |
 | Scope exceeds 15 weeks | High / High | Milestone reviews, cut list, re-estimate after Phase 04 | 04 |
-| PayHere approval is late | Medium / High | Apply in Phase 01, publish policies in Phase 07; launch with bank transfer if needed | 01 |
+| PayHere approval is late | Medium / High | Create sandbox and collect documents in Phase 01; submit the complete site after Phase 07; launch with bank transfer if operationally approved | 01/07 |
 | Printer arrives late | Medium / High | Build against configurable data; move only calibration and dry run | 01 |
 | Pricing inputs are late or unclear | Medium / High | Spreadsheet due before Phase 13; manual quotations as fallback | 07 |
 | 3MF preview does not work well | Medium / Medium | Proof of concept in Phase 04; image fallback | 04 |
@@ -635,7 +639,7 @@ Repeat orders, advanced scheduling, material reservation for jobs and failure an
 ## 9. First three days
 
 1. Hold the kickoff and record approvals.
-2. Send the PayHere application and request the pricing spreadsheet.
+2. Create the PayHere sandbox, collect live-application documents and request the pricing spreadsheet.
 3. Confirm team members and module owners.
 4. Decide hosting (O-11).
 5. Create the repository and the backlog for Phases 02 to 04.

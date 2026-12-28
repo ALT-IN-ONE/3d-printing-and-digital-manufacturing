@@ -20,7 +20,7 @@ This plan is intended as a practical playbook for the team. It includes example 
 
 **Out of scope (Phase 1):** We will not develop resin printing workflows, full production automation or courier API integration yet. We will not train custom AI models. We defer multi-location logistics, external marketplace features, or enterprise accounting. These were flagged in the SRS or Phase 3 roadmap and will be separate projects later.
 
-**Assumptions & Decisions:** We assume the finalized business rules: using FDM printers (initially Bambu Lab X2D Combo, PLA+/PETG/ABS/ASA materials), one-shipment-per-order, full payment up front, 60-day file retention, cancellation allowed but no refund (as per T&C), and no minimum order (aside from material-based min-print fee to be defined). All decisions in Section 15 of the SRS will guide implementation. The platform will use a monolithic codebase (no microservices) with modular design.
+**Assumptions & Decisions:** We use the adopted business directions: FDM printers (initially Bambu Lab X2D Combo, PLA+/PETG/ABS/ASA materials), one shipment per order, full payment, 60-day post-completion file retention, customer cancellation requests governed by the pending D-014 scenario policy, and no overall minimum order value (with D-015 material-based minimum printing fees still to be approved). Section 15 of the SRS and its referenced decision record govern implementation. The proposed technical baseline is a modular monolith; formal approval is tracked as G-01 in the readiness register.
 
 ## Stakeholders and Governance
 
@@ -49,7 +49,7 @@ We organize work into phases and milestones with clear criteria:
 
 1. **Phase 1: Foundation and Core Workflow**
 
-   - *Discovery & Prototyping:* Submit the PayHere merchant application in Week 1, begin sandbox onboarding, and verify critical tech (3D viewer library, file upload limits, payment callbacks).
+   - *Discovery & Prototyping:* Create the separate PayHere sandbox account in Week 1, collect live-application documents, and verify critical tech (3D viewer library, file upload limits, payment callbacks). Submit the live website/domain only after the real catalogue, contact details and approved policies are public.
    - *Environment Setup:* Repo structure, CI/CD pipelines, dev/staging environments, database.
    - *Core Functionality (Iteration 1):* Customer login/guest, staff roles and permissions, audit foundations, simple order request (single item, upload STL), and admin viewing. **Goal:** A secured and auditable end-to-end flow from request to staff view with no production steps.
    - *Iteration 2:* CAD/upload workflows – implement design versioning, model preview, approval cycle. Quotation and payment pipeline (stubbed). Print job structure. **Goal:** Customer can submit request and approve design, staff can generate and send quote, customer can (test) pay.
@@ -83,7 +83,7 @@ Below is a **sample WBS** for Phase 1 (core platform). It shows high-level deli
 | 1.1              | Finalize scope, project plan, risk register    | —                     | Week 1                                |
 | 1.2              | Set up repo, monorepo layout, environments     | 1.0                    | Week 1–2                             |
 | 1.3              | CI/CD pipelines configuration (GitHub Actions) | 1.2                    | Week 2–3                             |
-| 1.4              | Submit PayHere application and begin sandbox onboarding | 1.0          | Week 1                               |
+| 1.4              | Create PayHere sandbox and collect live-application documents | 1.0          | Week 1                               |
 | 2.0              | *UI/UX & API Design*                         | 1.1, 1.2               | Week 2–3                             |
 | 2.1              | Wireframes and UI mockups                      | 2.0                    | Week 2–3                             |
 | 2.2              | API contract (OpenAPI spec) for core flows     | 2.0                    | Week 2–3                             |
@@ -158,14 +158,14 @@ With the foundational documents set, we proceed to detailed architecture and des
 - **Infrastructure as Code (IaC):** For infrastructure (e.g. database provisioning, bucket setup), use IaC tools if possible (e.g. Terraform, Pulumi) to avoid manual steps. Document all required infrastructure and services.
 - **Data Storage:** Use PostgreSQL for relational data, provisioned on Neon (or Supabase). For file uploads (models, drawings, images), use Cloudflare R2 (S3-compatible). All uploaded files are private and served only through short-lived signed URLs. Store each revision under a new key. Record a deletion deadline 60 days after order completion and enforce it with an audited scheduled job; do not use an object-age R2 lifecycle rule for this deadline.
 - **Email and Notifications:** Use Resend (or similar) for transactional email. Set up SPF/DKIM records for the domain to avoid spam filters. Prepare email templates (order confirmation, quote notification, etc.) with variables.
-- **Payment Gateway:** Submit the PayHere merchant application in Week 1 and start sandbox onboarding immediately so external approval does not delay launch. Ensure server-side IPN/notify_url is implemented and verified (hash check). For bank transfers, prepare instructions and a manual verification workflow.
+- **Payment Gateway:** Start the separate PayHere sandbox in Week 1 and gather the business, bank and merchant-agreement documents for live onboarding. Submit the production website/domain for live approval after its real goods/services, Terms, Return/Cancellation, Privacy and contact pages are complete. Ensure server-side IPN/notify_url is implemented and verified (hash check). For bank transfers, prepare instructions and a manual verification workflow.
 - **Logging & Error Tracking:** Integrate Sentry (or equivalent) for backend/frontend error monitoring. Centralize logs (e.g. use a log management service or files with rotation).
 
 ## Implementation Sequencing
 
 We will implement features in **vertical slices**, delivering end-to-end functionality in each sprint. A recommended sequence:
 
-1. **Setup and Core Auth:** Implement registration, login, and profile management (with roles). This is foundational for security and access control.
+1. **Setup and Core Auth:** Implement email/password registration, login and profile management (with roles). If `O-12` is approved, add optional Google sign-in with safe linking to existing email accounts and the same server-side session model. This is foundational for security and access control.
 2. **Orders Module (Skeleton):** Allow customers (even guest) to submit a basic order (just text/details) and store it. Display this in the admin panel. This validates the end-to-end flow (frontend → API → DB → frontend).
 3. **File Upload & Preview:** Add ability to upload model files (STL/3MF/OBJ) and generate a lightweight preview (e.g. convert to 3D thumbnail image or use a JS 3D viewer in the browser). Integrate a web-based model viewer for customer review. Ensure file validations (type/size).
 4. **Design Versioning:** Enable admin to replace or edit the model, and assign versions. Each upload creates a new `DesignVersion` entity and immutable object key, preserving old revisions in primary storage. This revision history is not a backup. Customer can see the latest version in the UI and approve it before production.
@@ -174,7 +174,7 @@ We will implement features in **vertical slices**, delivering end-to-end functio
 7. **Printer & Inventory Foundations:** Configure internal printers and their capabilities, separate production-material stock from saleable-product stock, and implement the ledgers and reservations required by later print jobs and fulfilment.
 8. **Checkout & Payments:** Integrate PayHere and bank transfer options. Securely handle payment callbacks and update order status only after verified full payment. Under proposed decision `O-01`, product-only orders may pay immediately; any order containing a service item waits for its approved quotation, then revalidates product price and stock and takes one payment for the whole order.
 9. **Manufacturing Module:** After payment, allow staff to create `PrintJob` records from approved service items. Assign configured printers/materials and schedule. Record each `PrintAttempt` and outcome. On failures, allow rescheduling new attempts without losing history.
-10. **Inventory Consumption:** Track material usage per `PrintAttempt`. On each print success/failure, deduct consumed material from inventory. Handle stock reservations (e.g. reserve filament when the job is approved).
+10. **Inventory Consumption:** Track material usage per `PrintAttempt`. On each print success/failure, deduct consumed material from inventory. Manufacturing-material reservation is deferred with FR-122; this does not change the required checkout reservation for saleable shop stock under FR-191.
 11. **Quality Inspection:** Staff can mark items as passed/failed inspection. Tie this to print jobs. If failed, initiate a reprint job. Prevent shipment of failed items.
 12. **Shipping & Order Completion:** Record shipment details for completed items. Update order status to `OUT_FOR_DELIVERY` then `COMPLETED`. Notify customer by email with tracking info.
 13. **Admin Features:** Throughout, implement admin screens to view and manage orders, prints, inventory, products, etc. Enforce RBAC: only users with proper roles see each function.
@@ -222,7 +222,7 @@ Security is baked in at every stage. We will implement all OWASP Top 10 mitigati
 - **Data Privacy:** Comply with relevant data protection (Sri Lankan law, global best practice). Only collect necessary personal info. Use TLS encryption for data in transit. In storage, encrypt sensitive fields at rest if required (e.g. personal contact info).
 - **Retention & Deletion:** When an order becomes `COMPLETED`, set each applicable customer file's `retention_due_at` to 60 days later. An idempotent scheduled job deletes due primary and backup objects, records outcomes, retries failures and skips authorized legal holds. Also define retention for invoices and audit logs per local regulations.
 - **Incident Response:** Establish an incident response plan: who is notified on a breach or outage, how to communicate, how to restore service. We will simulate a disaster recovery drill (e.g. restore DB from backup) before launch.
-- **Regulatory Compliance:** Ensure website terms of service reflect no-refund policy (subject to legal review). Display accepted payment methods clearly. Provide a privacy policy. We assume compliance with Sri Lankan ICT regulations (consult legal if needed for e-commerce operations).
+- **Regulatory Compliance:** Publish legally reviewed Terms, Privacy, Cancellation/Refund, Returns and delivery/collection policies. Display accepted payment methods and business contact details clearly. Use the [Sri Lankan Legal and Regulatory Readiness](<../decisions/Sri Lankan Legal and Regulatory Readiness.md>) checklist, with qualified legal and accounting advice before go-live.
 
 We will base our security controls on OWASP ASVS Level 1 (all apps) and selectively Level 2 for payments. For example, all uploads are served via signed URLs, and access to files is checked against the owner’s session.
 
@@ -230,7 +230,7 @@ We will base our security controls on OWASP ASVS Level 1 (all apps) and selectiv
 
 - **Initial Data:** We’ll seed the database with any necessary lookup data (materials, pre-set finishing options, etc.). Product catalog entries (printers, filament SKUs) will be loaded via admin UI or initial script.
 - **Migrations:** Schema changes use Prisma Migrate. We follow an expand-contract pattern: add new columns with defaults, backfill data, then eventually make columns non-null if needed. Never drop or rename a column without a fallback. Version-control migrations.
-- **Backups:** Use managed DB backups (daily snapshots on Neon). Also schedule regular exports of key tables (or point-in-time recovery if supported). The backup process will be tested: periodically restore from backup to a test DB and verify data integrity.
+- **Backups:** Select and fund a managed database plan that meets the RPO/RTO approved in `O-14`; daily snapshots alone cannot meet the currently proposed four-hour RPO. Enable point-in-time recovery or approve a different target consistently. Periodically restore into a test database and verify integrity.
 - **File Backups:** Database backups contain R2 keys and metadata, not the uploaded object bodies. Copy important objects to a separate restricted backup bucket, account or provider and verify hashes after copying. Apply the same access controls and 60-day post-completion deletion deadline to both copies. Immutable revision keys preserve history but do not replace this backup copy; R2 does not support S3 bucket versioning.
 - **Rollbacks:** For each deployment, ensure we can roll back code and schema. Keep previous container images or releases ready. If a migration is destructive and deployment fails, have manual rollback steps.
 - **Data Integrity:** Since we track financial transactions and inventory, we will double-check that backup/restore preserves consistency (e.g. no orphaned payments). Use foreign keys and transactions in code for critical operations (e.g. payment + order status change are in one transaction).
@@ -263,7 +263,7 @@ In addition to automated tests, we will conduct:
 - **Routine Tasks:** Schedule daily inventory reconciliations, weekly report generation. Staff must record print materials used. Finance team reconciles payments weekly.
 - **Bug Tracking:** Use GitHub Issues or similar to track bugs and feature requests. Prioritize and fix in sprint cycles.
 - **Patching and Upgrades:** Keep dependencies (NestJS, Next.js, database, etc.) up to date. Perform security updates in maintenance windows.
-- **Disaster Recovery:** In case of major failure, follow DR plan: restore database from latest backup, re-apply migrations, redeploy code. Have documented RTO/RPO targets (e.g. RPO = 4 hours of data, RTO = 2 hours to full service).
+- **Disaster Recovery:** In case of major failure, follow the tested DR plan: restore database and object storage to a consistent point, re-apply only safe migrations, and redeploy code. The current proposal is RPO = 4 hours and RTO = 2 hours, but `O-14` must approve targets and a provider plan that can actually meet them.
 
 ## Printer & Production Readiness
 
@@ -293,7 +293,7 @@ We maintain a **Risk Register** (live document) to track project risks. A few ex
 | ------- | -------------------------------------- | ----------------- | ------------------------------------------------------------------------------------------------------------ |
 | R1      | Delay in printer arrival at site       | Medium/High       | Proceed with software work; schedule printer-related tasks flexibly. Communicate timeline to investors.      |
 | R2      | Unanticipated technical debt or bugs   | High/Medium       | Enforce coding standards; peer review; allocate contingency in schedule. Early testing to catch issues.      |
-| R3      | Payment gateway integration issues     | Low/High          | Apply to PayHere in Week 1, begin sandbox tests early, keep bank transfer available, and verify callbacks.    |
+| R3      | Payment gateway integration issues     | Low/High          | Create the sandbox and collect live documents in Week 1; submit the complete production site after Phase 07, keep bank transfer available, and verify callbacks. |
 | R4      | Data loss or corruption                | Low/High          | Back up the database and important file objects separately, verify copies, and test coordinated recovery.    |
 | R5      | Security breach (SQLi, XSS, etc.)      | Low/High          | Follow OWASP best practices; code review; security scan; use param queries.                                  |
 | R6      | Project budget constraint (no revenue) | Medium/High       | Use free/minimal-cost services (Hobby plans); monitor costs monthly; defer non-critical features.            |
@@ -306,7 +306,7 @@ We define success metrics and acceptance criteria for each phase:
 
 - **Functional Acceptance:** Every must-have FR and NFR is implemented and passes tests. For example, AC-001: *Guest can place an order and track it via email link*; AC-007: *Failed print attempts are recorded and subsequent success is captured* (from SRS). Each is verified via tests or UAT.
 - **Performance Targets:** Page loads under 3s, API responses under 500ms on average, 95th percentile under 1s. Payment callback within 5s. These targets are placeholders and will be validated in load testing.
-- **Reliability:** Deployment success rate 100% in CI, uptime ≥99.5% as per NFR. Data backup recovery within 4h of data (RPO=4h) and full restore within 2h (RTO=2h).
+- **Reliability:** Deployment success rate 100% in CI and uptime target as approved under O-18. Verify the RPO/RTO approved under O-14 through a timed restore test; the current proposal is RPO 4 hours and RTO 2 hours, not a confirmed capability.
 - **Security:** Zero critical vulnerabilities in scans. 100% of OWASP Top 10 risks addressed or mitigated.
 - **Business KPIs:** At launch, measurable goals such as “Platform can handle 100 concurrent users without error” or “First 10 orders processed end-to-end without issues”. Post-launch, track orders per month, cart conversion rate, etc.
 
@@ -335,7 +335,8 @@ Some decisions still require final inputs or verification:
 - **Exact Printer Model:** Confirm Bambu Lab X2D Combo or similar. Update capabilities (e.g. supported nozzle sizes, firmware) in printer config.
 - **Pricing Formula:** Finalize the exact formula for material+electricity+wear+margin. Decide on how to amortize printer cost (profit share vs expense). Document this clearly (perhaps in admin config).
 - **`O-01` — Mixed-order payment sequence:** Confirm the proposed Phase 1 rule with operations: product-only orders can pay immediately; an order containing a custom service item remains a draft until its quotation is approved, then product prices and stock are revalidated and one full payment is collected for the whole order. Paid products are held until the custom items are ready because the finalized rule requires one shipment.
-- **No-Refund Policy:** We assume a “no refund after production start” rule. Confirm with legal to ensure compliance with Sri Lanka’s consumer protection laws. If needed, adjust cancellation flows.
+- **D-014 cancellation/refund details:** The ability to request cancellation is adopted, but the refund result still needs an approved policy for pre-payment, paid-but-not-started, work-in-progress, supplier failure, defective/damaged goods, delivery failure and mixed-order scenarios. Define partial-refund calculation, non-recoverable charges, exception authority and audit evidence with legal/accounting review.
+- **D-015 minimum-printing-fee details:** There is no overall minimum order value. Approve the configurable minimum fee for each material and how it interacts with setup, multiple small parts, design labour, tax, delivery and staff overrides before publishing production prices.
 - **Object-backup target:** Select and cost the separate restricted bucket, account or provider used for recoverable file copies. Confirm that its access, restore and scheduled-deletion procedures meet the same privacy and 60-day retention rules as primary storage.
 - **SLA & SLOs:** Define Service Level Objectives (e.g. 99.5% uptime) and corresponding SLIs (availability, response time).
 - **Budget and Services:** The platform is low-budget initially. Confirm final hosting plan (Vercel Pro or alternative) to avoid hobby restrictions. Ensure we stay within free tier/credit limits of Neon, R2, Resend until revenues cover costs.

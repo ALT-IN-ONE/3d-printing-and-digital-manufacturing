@@ -1,8 +1,8 @@
-# 15. Open Decisions Before Architecture and Technology Selection
+# 15. Adopted Business Decisions and Pending Policy Details
 
-The following business decisions must be clarified before finalizing the detailed design.
+D-001 to D-015 record adopted business directions. They are not open architecture questions. D-014 and D-015 still require the policy details listed after the table; implementation must keep those values configurable until the business confirms them.
 
-| ID    | Decision                                                                         | Why it matters                                                                  | Clarified decisions                                                                                                                                                                           |
+| ID    | Decision                                                                         | Why it matters                                                                  | Adopted direction                                                                                                                                                                             |
 | ----- | -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | D-001 | Exact printer brands and models                                                  | Determines slicing, materials, file formats and integration capabilities.       | Bambu lab x2d combo (for the beginning, planning to expand)                                                                                                                                   |
 | D-002 | FDM, resin or both                                                               | Determines manufacturing workflows and inventory requirements.                  | FDM for now                                                                                                                                                                                   |
@@ -17,5 +17,33 @@ The following business decisions must be clarified before finalizing the detaile
 | D-011 | Whether customer design files can be retained after order completion             | Determines retention and deletion policies.                                     | Retained for 60 days after order completion                                                                                                                                                   |
 | D-012 | Whether investors require platform access                                        | Determines whether an investor reporting role is necessary.                     | No need                                                                                                                                                                                       |
 | D-013 | Whether one order can be dispatched in multiple shipments                        | Determines delivery and order completion rules.                                 | No (Single shipment per order in Phase 1; all items in an order ship together once custom prints are complete).                                                                               |
-| D-014 | Whether customers can cancel after payment or production begins                  | Determines cancellation, refund and manufacturing rules.                        | Can but no refunds* t & c applied                                                                                                                                                             |
-| D-015 | Whether a minimum order value or minimum printing fee will apply                 | Determines pricing and quotation rules.                                         | No minimum order for now minimum printing fee to be decided according to the material.                                                                                                        |
+| D-014 | Whether customers can cancel after payment or production begins                  | Determines cancellation, refund and manufacturing rules.                        | Customers may request cancellation. Refund eligibility depends on the published terms, order state, costs already incurred and any legal obligations; every decision and exceptional refund must be auditable. |
+| D-015 | Whether a minimum order value or minimum printing fee will apply                 | Determines pricing and quotation rules.                                         | There is no minimum total order value initially. A configurable minimum printing fee may apply by material after the business approves the fee table.                                         |
+
+## Pending policy details within adopted decisions
+
+### D-014 — cancellation and refunds
+
+The direction to allow cancellation requests is confirmed, but “no refund” is not yet a complete policy. Before checkout is implemented, the business and legal reviewer must decide what happens in each scenario:
+
+- the customer cancels before quotation acceptance or payment;
+- the customer cancels after payment but before material is committed or production begins;
+- production has started or custom design work has already been performed;
+- ALT IN ONE rejects or cannot fulfil the order;
+- an item is defective, damaged, late, incorrectly described or lost in delivery;
+- a mixed order contains both ready-made products and custom work; and
+- PayHere, bank transfer, courier fees or non-card refunds create non-recoverable charges.
+
+The final policy must define who may approve an exception, how partial refunds are calculated, which payment methods can be refunded automatically, customer notification, evidence retention and accounting treatment.
+
+### D-015 — minimum charges
+
+The absence of a minimum overall order value is confirmed. The following pricing details are still pending:
+
+- whether every custom-print line has a base setup/handling fee;
+- the minimum fee for each material and whether colour, nozzle or finishing changes it;
+- whether multiple small parts in one build share the minimum fee;
+- how design labour, failed-print allowance, tax and delivery interact with the minimum; and
+- whether staff may override the minimum and how that override is audited.
+
+Implementation may build a configurable pricing rule, but production fee values must not be guessed by developers.

@@ -7,7 +7,7 @@
 **Document version:** 1.1 – Revised Requirements
 **Business:** ALT IN ONE
 **System:** 3D Printing & Digital Manufacturing Platform
-**Document status:** Updated draft incorporating e-commerce scope and finalized decisions
+**Document status:** Updated draft incorporating e-commerce scope and adopted business directions
 
 ---
 
@@ -173,6 +173,8 @@ Displayed materials, services and products must reflect actual business capabili
 | FR-016 | The system shall verify the email address provided by a guest customer before allowing access to private order information.                 | Must     | P1    |
 | FR-017 | The system shall allow a guest customer to claim previous orders after registering and verifying ownership of the associated email address. | Must     | P1    |
 | FR-018 | The system shall prevent customers from accessing orders belonging to other customers.                                                      | Must     | P1    |
+
+Google sign-in is a proposed optional convenience under decision `O-12`, not a replacement for the required email/password flow. If approved, the implementation must obtain a verified email from Google, prevent duplicate accounts when the same email already exists, require a safe account-linking confirmation, preserve password reset for password-based accounts and continue to work when Google is unavailable.
 
 ### Guest order ownership
 
@@ -509,7 +511,7 @@ The platform must not rely only on the customer's browser returning to a success
 
 The system must not store raw card details.
 
-Payment status changes must be appended to payment history with the source, timestamp and responsible system process or staff member. A previously recorded payment event must not be overwritten. Cancellation after payment or production begins is allowed subject to the applicable terms and conditions but is non-refundable by default.
+Payment status changes must be appended to payment history with the source, timestamp and responsible system process or staff member. A previously recorded payment event must not be overwritten. Customers may request cancellation after payment or production begins. Refund eligibility and amount must be determined by the approved D-014 scenario policy, order state, costs already incurred and applicable legal obligations; the decision and any refund must be recorded.
 
 ## 3.13 Delivery and Courier Management
 
@@ -898,7 +900,7 @@ Phase 1 permits one shipment per order; all required items must be ready before 
 
 ## BR-022 — Cancellation and refund
 
-Cancellation after payment or production begins is permitted subject to applicable terms and conditions and is non-refundable by default. Any exception must be authorized and recorded.
+Customers may request cancellation before or after payment or production begins. The approved policy must determine the outcome for each scenario, including costs already incurred, ALT IN ONE inability to fulfil, defective or damaged goods, delivery failures and mixed orders. Every decision, calculation and refund must be authorized where required and recorded.
 
 ## BR-023 — Minimum charges and retention
 
@@ -1333,7 +1335,7 @@ All integrations should be isolated behind suitable application interfaces so th
 14. Direct investor platform access is not required.
 15. Phase 1 uses one shipment per order.
 16. Customer design files are retained for 60 days after order completion.
-17. Cancellation after payment or production begins is allowed subject to terms and conditions but is non-refundable by default.
+17. Customers may request cancellation; refund eligibility and amount follow the approved D-014 scenario policy and applicable legal obligations, with an auditable decision.
 18. No minimum overall order value applies initially; material-specific minimum printing fees remain configurable pending final values.
 19. AI-generated designs require human review.
 20. Production materials and saleable products must use separate stock purposes.
@@ -1452,9 +1454,9 @@ An administrator can register another internal printer and configure its support
 
 ---
 
-# 15. Finalized Business Decisions for Architecture and Technology Selection
+# 15. Adopted Business Decisions for Architecture and Technology Selection
 
-These are adopted requirements rather than open questions. The source record is [Open Decisions Before Architecture and Technology Selection](<docs\decisions\Open Decisions Before Architecture and Technology Selection.md>).
+These are adopted business directions rather than open architecture questions. The source record is [Adopted Business Decisions and Pending Policy Details](<../decisions/Open Decisions Before Architecture and Technology Selection.md>). D-014 and D-015 remain adopted, but their cancellation/refund scenarios and minimum-printing-fee values must be confirmed before the affected production features go live.
 
 | ID    | Finalized decision                                                                                                  | SRS impact                                                                                    |
 | ----- | ------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
@@ -1471,8 +1473,8 @@ These are adopted requirements rather than open questions. The source record is 
 | D-011 | Retain customer design files for 60 days after completion.                                                          | Retention and deletion must enforce the period.                                               |
 | D-012 | Do not provide investor platform access.                                                                            | No Investor role is required.                                                                 |
 | D-013 | Use one shipment per order in Phase 1.                                                                              | All applicable items must be ready before dispatch.                                           |
-| D-014 | Permit cancellation subject to terms and conditions, with no refund by default after payment or production begins.  | Cancellations and exceptional refunds require auditable records.                              |
-| D-015 | Use no minimum overall order value initially; determine minimum printing fees by material.                          | Minimum printing fees remain configurable.                                                    |
+| D-014 | Permit customers to request cancellation; determine refunds from the approved policy, order state, incurred costs and legal obligations. | Cancellation decisions, calculations and exceptional refunds require auditable records.       |
+| D-015 | Use no minimum overall order value initially; approve minimum printing fees by material before production pricing is published. | Minimum printing fees remain configurable and developers must not invent production values.   |
 
 ---
 
