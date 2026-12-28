@@ -7,7 +7,7 @@
 **Document version:** 1.1 – Revised Requirements
 **Business:** ALT IN ONE
 **System:** 3D Printing & Digital Manufacturing Platform
-**Document status:** Updated draft incorporating e-commerce scope and finalized decisions
+**Document status:** Updated draft incorporating e-commerce scope and adopted business directions
 
 ---
 
@@ -163,16 +163,18 @@ Displayed materials, services and products must reflect actual business capabili
 
 | ID     | Requirement                                                                                                                                 | Priority | Phase |
 | ------ | ------------------------------------------------------------------------------------------------------------------------------------------- | -------- | ----- |
-| FR-009 | The system shall allow customers to register using their email address and required personal information.                                   | Must     | P1    |
-| FR-010 | The system shall verify customer email addresses.                                                                                           | Must     | P1    |
-| FR-011 | The system shall allow registered customers to log in and log out securely.                                                                 | Must     | P1    |
-| FR-012 | The system shall provide a password reset facility.                                                                                         | Must     | P1    |
+| FR-009 | The system shall allow customers to register with email/password or Google sign-in using their email address and required personal information. | Must     | P1    |
+| FR-010 | The system shall verify customer email addresses and shall accept Google as authoritative for automatic account linking only for validated `@gmail.com` identities or validated Google Workspace identities with `email_verified` and `hd`; other addresses require the platform's own email verification. | Must     | P1    |
+| FR-011 | The system shall allow registered customers to log in and log out securely using email/password or Google sign-in.                           | Must     | P1    |
+| FR-012 | The system shall provide password reset for password credentials and let a Google-created customer set a password after verifying ownership. | Must     | P1    |
 | FR-013 | The system shall allow customers to manage their profile and contact information.                                                           | Should   | P1    |
 | FR-014 | The system shall allow customers to save and manage delivery addresses.                                                                     | Should   | P1    |
 | FR-015 | The system shall support guest order submission without requiring registration.                                                             | Must     | P1    |
 | FR-016 | The system shall verify the email address provided by a guest customer before allowing access to private order information.                 | Must     | P1    |
 | FR-017 | The system shall allow a guest customer to claim previous orders after registering and verifying ownership of the associated email address. | Must     | P1    |
 | FR-018 | The system shall prevent customers from accessing orders belonging to other customers.                                                      | Must     | P1    |
+
+Customers shall be able to register and sign in using email/password or Google sign-in. A Google identity is keyed by its stable `sub` claim, not its changeable email. Both methods resolve to one customer account only under the FR-010 authority rule. If the matching password account is unverified, its password and active sessions must be invalidated before linking to prevent early-registration takeover. Different emails may be linked only by a customer already authenticated to the existing account who explicitly confirms the addition. Send a security notification whenever a sign-in method is added. Normalize email by trimming surrounding whitespace and comparing case-insensitively only. Password reset remains available for password credentials, a Google-created customer may set a password after proving ownership, and email/password sign-in remains available during Google outages. Google sign-in never claims guest orders without the FR-017 confirmation. Staff accounts do not use automatic customer linking. Sessions are server-side and use secure, HTTP-only cookies.
 
 ### Guest order ownership
 
@@ -509,7 +511,11 @@ The platform must not rely only on the customer's browser returning to a success
 
 The system must not store raw card details.
 
-Payment status changes must be appended to payment history with the source, timestamp and responsible system process or staff member. A previously recorded payment event must not be overwritten. Cancellation after payment or production begins is allowed subject to the applicable terms and conditions but is non-refundable by default.
+PayHere Lite is the initial online-payment plan. Store its per-payment and monthly receiving limits as configuration and verify current official values before release. If an order exceeds the configured card limit, offer bank transfer instead of attempting to split or bypass the limit. Review an upgrade as monthly card volume approaches the configured threshold.
+
+For bank transfer, the customer uses the order reference and may upload a receipt, but a receipt or screenshot is not proof of payment. Authorized finance staff confirm payment only by matching the deposit to the bank statement. A bank transaction reference may settle at most one payment. Assign a primary finance verifier and backup, target verification within one business day, retain the 48-hour stock reservation rule and reconcile the statement to system records weekly.
+
+Payment status changes must be appended to payment history with the source, timestamp and responsible system process or staff member. A previously recorded payment event must not be overwritten. Customers may request cancellation after payment or production begins. Refund eligibility and amount must be determined by the approved D-014 scenario policy, order state, costs already incurred and applicable legal obligations; the decision and any refund must be recorded.
 
 ## 3.13 Delivery and Courier Management
 
@@ -629,6 +635,8 @@ Non-functional requirements define the quality attributes and operational constr
 | NFR-006 | The system should optimize images and 3D previews for efficient browser loading.                                                                   | Should   |
 | NFR-007 | Price calculations should return results promptly for supported files and configurations.                                                          | Should   |
 
+Release load tests shall cover 100 simultaneous browsers, five concurrent 100 MB uploads and 20 new orders per day. These are the confirmed launch baseline and may be revised from measured production demand through a recorded decision.
+
 ## 4.2 Security
 
 | ID      | Requirement                                                                                                                                                         | Priority |
@@ -647,6 +655,8 @@ Non-functional requirements define the quality attributes and operational constr
 | NFR-019 | Administrative and financial actions shall be auditable.                                                                                                            | Must     |
 | NFR-020 | Secrets and credentials shall not be stored in source code or publicly accessible files.                                                                            | Must     |
 
+The initial configurable upload limits are 100 MB per customer file, 10 files per item, 300 MB per order, 300 MB per staff file and 50 MB for in-browser preview. A 3MF archive may expand to at most 500 MB and 1,000 entries. Larger files use a staff-assisted “Contact us” path. Uploads remain quarantined until content checks pass. Checks shall allow-list formats, inspect content rather than extensions alone, safely parse XML, bound decompression, re-save display images and never execute supplied content. Failed checks block access unless an administrator records an audited override. Customer G-code and embedded print settings shall never be sent to a printer, and customer files shall never be submitted to public scanning services.
+
 ## 4.3 Reliability and Availability
 
 | ID      | Requirement                                                                                                                                     | Priority |
@@ -658,6 +668,10 @@ Non-functional requirements define the quality attributes and operational constr
 | NFR-025 | The system shall prevent duplicate processing of payment callbacks and other retryable external events.                                         | Must     |
 | NFR-026 | The system should provide a clear error message when an operation fails.                                                                        | Must     |
 | NFR-027 | The initial production target should be at least 99.5% monthly application availability, excluding planned maintenance and third-party outages. | Should   |
+
+Operational support hours are Monday to Saturday, 09:00-18:00 Asia/Colombo. Alert the responsible team when the application is continuously unavailable for five minutes, a payment callback fails, a background job is stuck for 30 minutes, a backup fails or transactional email stops sending.
+
+Production recovery targets are RPO 4 hours and RTO 2 hours. Use seven days of Neon point-in-time recovery plus encrypted independent exports every four hours, keeping four-hourly copies for two days and daily copies for 30 days. Copy new R2 objects nightly to private Backblaze B2 storage under separate credentials, verify hashes and test a full database/object restore quarterly and before launch.
 
 ## 4.4 Scalability
 
@@ -713,6 +727,8 @@ Non-functional requirements define the quality attributes and operational constr
 | NFR-055 | The system should support export and retrieval of customer order information where required.                                                                                             | Should   |
 | NFR-056 | The system shall avoid collecting unnecessary personal information.                                                                                                                      | Must     |
 
+The 60-day file-deletion process applies to primary and backup object copies. Backblaze B2 version lifecycle must be configured and tested so deleted files do not remain indefinitely; any approved short recovery/safety window must be stated in the published Privacy Policy. Legal holds require authorization and audit evidence.
+
 ## 4.9 Auditability
 
 | ID      | Requirement                                                                                                                                                                   | Priority |
@@ -730,6 +746,8 @@ Non-functional requirements define the quality attributes and operational constr
 # 5. Printer-Dependent Requirements
 
 Some manufacturing functionality depends directly on internal printers and their capabilities. The initial internal manufacturing printer is the Bambu Lab X2D Combo, with expansion planned. Internal printer records are separate from catalogue products for printers offered for sale.
+
+Published specifications are only starting configuration. Before production acceptance, record the delivered unit's voltage, serial number, firmware, nozzle sizes, AMS configuration, warranty/repair route, spares and ventilation requirements, then benchmark each supported material for actual time and weight. Configure the verified smaller usable build envelope for jobs that use both nozzles.
 
 The platform should be designed to accommodate different printers rather than being developed around assumptions about one particular machine.
 
@@ -898,7 +916,7 @@ Phase 1 permits one shipment per order; all required items must be ready before 
 
 ## BR-022 — Cancellation and refund
 
-Cancellation after payment or production begins is permitted subject to applicable terms and conditions and is non-refundable by default. Any exception must be authorized and recorded.
+Customers may request cancellation before or after payment or production begins. The approved policy must determine the outcome for each scenario, including costs already incurred, ALT IN ONE inability to fulfil, defective or damaged goods, delivery failures and mixed orders. Every decision, calculation and refund must be authorized where required and recorded.
 
 ## BR-023 — Minimum charges and retention
 
@@ -1301,8 +1319,12 @@ The system may communicate with external services.
 | --------------------------- | ---------------------------------------------------- | --------------------------------- |
 | PayHere                     | Online payment processing and verified callbacks     | P1                                |
 | Direct bank transfer        | Manually verified offline payment                    | P1                                |
-| Email service               | Verification, quotations, order updates and receipts | P1                                |
-| Object storage              | Private storage for customer models and images       | P1                                |
+| Resend                      | Verification, quotations, order updates and receipts | P1                                |
+| Cloudflare R2               | Private primary storage for customer models/images   | P1                                |
+| Backblaze B2                | Isolated database exports and object backup copies   | P1                                |
+| Google OpenID Connect       | Optional customer sign-in and verified account link  | P1                                |
+| Umami Cloud                 | Privacy-minimized product analytics                  | P1                                |
+| Sentry and Better Stack     | Error and uptime monitoring with sensitive-data redaction | P1                           |
 | 3D viewer/rendering library | Browser-based model previews                         | P1                                |
 | Slicing software            | Preparing models for manufacturing                   | Manual P1                         |
 | Printer management software | Printer monitoring and control                       | P3                                |
@@ -1333,11 +1355,14 @@ All integrations should be isolated behind suitable application interfaces so th
 14. Direct investor platform access is not required.
 15. Phase 1 uses one shipment per order.
 16. Customer design files are retained for 60 days after order completion.
-17. Cancellation after payment or production begins is allowed subject to terms and conditions but is non-refundable by default.
+17. Customers may request cancellation; refund eligibility and amount follow the approved D-014 scenario policy and applicable legal obligations, with an auditable decision.
 18. No minimum overall order value applies initially; material-specific minimum printing fees remain configurable pending final values.
 19. AI-generated designs require human review.
 20. Production materials and saleable products must use separate stock purposes.
 21. Customer files and business designs must be handled confidentially.
+22. Render Singapore is the initial Docker runtime; staging may use sleeping services and a five-minute cron task, while production uses always-on web and API/job services.
+23. Neon Free is test-only; Neon Launch must be enabled before real customer data.
+24. Provider pricing, quotas and plan limits are configuration and must be re-verified before production activation.
 
 ---
 
@@ -1452,9 +1477,9 @@ An administrator can register another internal printer and configure its support
 
 ---
 
-# 15. Finalized Business Decisions for Architecture and Technology Selection
+# 15. Adopted Business Decisions for Architecture and Technology Selection
 
-These are adopted requirements rather than open questions. The source record is [Open Decisions Before Architecture and Technology Selection](<docs\decisions\Open Decisions Before Architecture and Technology Selection.md>).
+These are adopted business directions rather than open architecture questions. The source record is [Adopted Business Decisions and Pending Policy Details](<../decisions/Open Decisions Before Architecture and Technology Selection.md>). D-014 and D-015 remain adopted, but their cancellation/refund scenarios and minimum-printing-fee values must be confirmed before the affected production features go live.
 
 | ID    | Finalized decision                                                                                                  | SRS impact                                                                                    |
 | ----- | ------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
@@ -1471,8 +1496,8 @@ These are adopted requirements rather than open questions. The source record is 
 | D-011 | Retain customer design files for 60 days after completion.                                                          | Retention and deletion must enforce the period.                                               |
 | D-012 | Do not provide investor platform access.                                                                            | No Investor role is required.                                                                 |
 | D-013 | Use one shipment per order in Phase 1.                                                                              | All applicable items must be ready before dispatch.                                           |
-| D-014 | Permit cancellation subject to terms and conditions, with no refund by default after payment or production begins.  | Cancellations and exceptional refunds require auditable records.                              |
-| D-015 | Use no minimum overall order value initially; determine minimum printing fees by material.                          | Minimum printing fees remain configurable.                                                    |
+| D-014 | Permit customers to request cancellation; determine refunds from the approved policy, order state, incurred costs and legal obligations. | Cancellation decisions, calculations and exceptional refunds require auditable records.       |
+| D-015 | Use no minimum overall order value initially; approve minimum printing fees by material before production pricing is published. | Minimum printing fees remain configurable and developers must not invent production values.   |
 
 ---
 
