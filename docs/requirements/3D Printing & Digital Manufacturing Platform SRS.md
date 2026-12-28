@@ -163,10 +163,10 @@ Displayed materials, services and products must reflect actual business capabili
 
 | ID     | Requirement                                                                                                                                 | Priority | Phase |
 | ------ | ------------------------------------------------------------------------------------------------------------------------------------------- | -------- | ----- |
-| FR-009 | The system shall allow customers to register using their email address and required personal information.                                   | Must     | P1    |
-| FR-010 | The system shall verify customer email addresses.                                                                                           | Must     | P1    |
-| FR-011 | The system shall allow registered customers to log in and log out securely.                                                                 | Must     | P1    |
-| FR-012 | The system shall provide a password reset facility.                                                                                         | Must     | P1    |
+| FR-009 | The system shall allow customers to register with email/password or Google sign-in using their email address and required personal information. | Must     | P1    |
+| FR-010 | The system shall verify customer email addresses, accepting a trusted verified-email claim from Google after validating the provider response. | Must     | P1    |
+| FR-011 | The system shall allow registered customers to log in and log out securely using email/password or Google sign-in.                           | Must     | P1    |
+| FR-012 | The system shall provide password reset for password credentials and let a Google-created customer set a password after verifying ownership. | Must     | P1    |
 | FR-013 | The system shall allow customers to manage their profile and contact information.                                                           | Should   | P1    |
 | FR-014 | The system shall allow customers to save and manage delivery addresses.                                                                     | Should   | P1    |
 | FR-015 | The system shall support guest order submission without requiring registration.                                                             | Must     | P1    |
@@ -174,7 +174,7 @@ Displayed materials, services and products must reflect actual business capabili
 | FR-017 | The system shall allow a guest customer to claim previous orders after registering and verifying ownership of the associated email address. | Must     | P1    |
 | FR-018 | The system shall prevent customers from accessing orders belonging to other customers.                                                      | Must     | P1    |
 
-Google sign-in is a proposed optional convenience under decision `O-12`, not a replacement for the required email/password flow. If approved, the implementation must obtain a verified email from Google, prevent duplicate accounts when the same email already exists, require a safe account-linking confirmation, preserve password reset for password-based accounts and continue to work when Google is unavailable.
+Customers shall be able to register and sign in using either the existing email/password method or Google sign-in. Both methods must resolve to one customer account when they present the same verified, normalized email address, preserving that account’s orders, profile and saved addresses. When a customer first creates an account with one method and later uses the other with the same verified email, the system shall link the sign-in method to that existing account after successful authentication with the new provider; it shall not create a duplicate account. The system shall never merge accounts solely because unverified or different email strings appear similar. If emails differ, the customer must authenticate to the existing account and explicitly link the additional method, or verify the matching email before linking. Password reset remains available for password-based credentials, customers may set a password for a Google-created account after verifying ownership, and email/password sign-in remains available during Google outages. Staff accounts shall not use customer Google sign-in unless separately authorized by an administrator and protected by the staff authentication policy.
 
 ### Guest order ownership
 

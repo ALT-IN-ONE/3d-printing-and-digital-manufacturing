@@ -69,7 +69,7 @@ Do not create a shared package for general business logic. Business rules should
 
 | Module                 | Responsibility                                                                                        |
 | ---------------------- | ----------------------------------------------------------------------------------------------------- |
-| Identity & Access      | Customer/staff accounts, email/password and optional Google authentication, email verification, account linking, sessions, roles and permissions |
+| Identity & Access      | Customer/staff accounts, email/password and Google authentication, verified-email account linking, sessions, roles and permissions |
 | Customers              | Profiles, addresses, guest customers and verified guest-order claims                                  |
 | Catalogue              | Services, retail products, variants, SKUs, categories, product images and price history               |
 | Cart & Checkout        | Guest/account carts, checkout validation, product availability and order creation                     |
@@ -173,7 +173,7 @@ Use two email channels:
 | Mixed orders     | One quote-gated payment and one dispatch after every item is ready    | Confirm `O-01` with operations         |
 | Email            | Business mail separated from Resend-based transactional mail         | Confirm domains and provider account   |
 | Production URLs  | `3d.altinone.com` and `api.3d.altinone.com`                      | Parent domain owned; verify shared DNS access before deployment |
-| Customer sign-in | Email/password remains required; Google sign-in may be added after `O-12` defines account-linking and recovery behavior | Pending `O-12` |
+| Customer sign-in | Email/password and Google sign-in; the same verified normalized email resolves to one customer account, with explicit authentication required for cross-email linking | Confirmed `O-12`; implement in Phases 04/05 |
 | Backups          | Database recovery plus a separate, retention-aware object copy       | Confirm backup target and hosting cost |
 
 The existing SRS decisions remain authoritative for printer/material scope, supported file formats, full payment, couriers, 60-day file retention and single shipment. D-014 adopts cancellation requests but still needs the detailed refund-policy matrix, and D-015 still needs minimum-printing-fee values. If the team changes an adopted direction, update the decision record, SRS and this document in the same pull request.

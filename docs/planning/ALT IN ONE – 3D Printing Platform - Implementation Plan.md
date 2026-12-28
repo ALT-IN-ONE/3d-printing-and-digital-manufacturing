@@ -134,7 +134,7 @@ The defaults below are proposals so work can continue. The product owner should 
 | O-09 | Quotation validity | 14 days. | Phase 14 |
 | O-10 | Do STL and OBJ files use millimetres? These formats do not reliably state units. | Assume mm, show the dimensions and ask the customer to confirm. | Phase 09 |
 | O-11 | Hosting for web and API | The API needs an always-running host for jobs. Vercel's Hobby tier is for non-commercial use, so budget for a paid tier or another host. Check how job polling affects database compute cost. | Phase 01 |
-| O-12 | Sign-in and account-linking method | Keep email/password. Optionally add Google sign-in, using server-side sessions in secure HTTP-only cookies. Decide how an existing email account is linked, how Google-only users recover access, and whether staff accounts may use Google. | Phase 04 |
+| O-12 | Customer sign-in and account linking | Implement email/password and Google. Same verified normalized email links to one account; different emails require authenticated explicit linking. Keep password reset and email/password access during Google outages. | Phases 04/05 |
 | O-13 | Tax on quotations and receipts | Confirm with an accountant. | Phase 14 |
 | O-14 | Database recovery plan | Select a production plan with point-in-time recovery that can meet the proposed 4-hour RPO and retain at least 30 days of backups; otherwise approve and document a different RPO. | Phase 03 |
 | O-15 | Separate object backup | Select the second storage account/provider and confirm encryption, access, restore checks and retention-aware deletion. | Design before Phase 08; operate by Phase 27 |
@@ -229,7 +229,7 @@ Each short row above is only a schedule pointer. The [Implementation Readiness R
 - **Proof of concept 1:** Preview real STL, OBJ and 3MF files and read their dimensions and volume.
 - **Proof of concept 2:** Upload a 100 MB file directly to R2 with a signed URL and progress bar.
 - **Proof of concept 3:** PayHere sandbox checkout with a verified server callback on a public URL.
-- Decide O-01, O-02 and O-12. Re-estimate the remaining phases.
+- Decide O-01 and O-02. Include the confirmed O-12 identity and account-linking rules in the ERD and re-estimate the remaining phases.
 
 **Requirements:** NFR-028, NFR-032, NFR-034, NFR-048.
 **Done when:** ERD and state diagrams are reviewed, all three proofs work, and schedule changes are agreed.
@@ -237,13 +237,13 @@ Each short row above is only a schedule pointer. The [Implementation Readiness R
 ### Phase 05 — Customer accounts
 **Week 3A** · **Goal:** Secure registration and sign-in.
 
-- **Backend:** Registration, email verification, login, logout, password reset, session handling, Argon2 password hashing and rate limits. If O-12 approves Google sign-in, add Google OAuth/OIDC behind the same account and session model with explicit safe account linking.
-- **Frontend:** Registration, login, verification and reset screens with clear validation messages. Show Google sign-in only after its client configuration, privacy wording and fallback behavior are approved.
+- **Backend:** Registration, email verification, email/password login, Google OAuth/OIDC, logout, password reset, server-side session handling, Argon2 password hashing and rate limits. Enforce unique normalized verified email identities and link a newly authenticated provider to an existing account with that same verified email instead of creating a duplicate. Different-email linking requires an authenticated session and explicit confirmation.
+- **Frontend:** Registration, login, verification, reset and Google sign-in screens with clear account-linking messages. Customers who began with Google can set a password after verifying ownership; email/password remains available if Google is unavailable.
 - **Notifications:** Email templates and delivery records for verification and reset. Configure SPF, DKIM and DMARC on the sending subdomain.
 - **QA:** Tests for expired or reused tokens and for not revealing whether an email is registered.
 
 **Requirements:** FR-009, FR-010, FR-011, FR-012, NFR-008, NFR-013, NFR-018, NFR-043.
-**Done when:** A new customer registers, verifies, signs in and resets a password on staging.
+**Done when:** A customer can sign up with either method, then use the other with the same verified email and reach the same account and orders; duplicate customer accounts are not created; different-email linking requires authentication; password reset works; and email/password sign-in still works when Google is unavailable.
 
 ### Phase 06 — Roles, staff accounts and audit
 **Week 3B** · **Goal:** Permissions exist before any staff feature.
