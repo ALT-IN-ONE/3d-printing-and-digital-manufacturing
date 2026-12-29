@@ -45,6 +45,10 @@ Do not begin with microservices. They would add service deployment, networking, 
 14. Slicing, printer operation, quality inspection and courier handling stay manual in Phase 1, as required by the SRS.
 15. A change to a choice in section 2 is recorded in a short decision record.
 
+**Implementation quality**
+
+Every module follows the [contributor coding standards](<../../CONTRIBUTING.md#coding-standards-and-engineering-principles>) and the [implementation plan's developer rules and Definition of Done](<../planning/ALT IN ONE – 3D Printing Platform - Implementation Plan.md#22-rules-every-developer-follows>). Keep code focused and readable, apply SOLID/DRY/KISS where useful, use strict type checks and validated boundaries, and avoid speculative abstractions. PR review and CI must check these expectations alongside functional correctness.
+
 ## 2. Recommended technology stack
 
 | Area | Choice | Why |

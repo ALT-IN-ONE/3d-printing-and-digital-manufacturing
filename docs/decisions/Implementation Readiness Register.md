@@ -2,7 +2,7 @@
 
 **Status:** Draft for team review
 
-**Updated:** 28 December 2026
+**Updated:** 29 December 2026
 
 **Purpose:** Explain every unresolved decision, risk and external input that can affect Release 1, in enough detail for the team to decide it without guessing.
 
@@ -108,6 +108,8 @@ These are not another architecture phase. They are the real business data, crede
 | Requirement evidence | Traceability and passing evidence for every Must requirement and AC-001 to AC-021. Otherwise release approval cannot show the agreed product works. | Phase 29/go-live. |
 
 ## 8. What implementation can continue without deciding everything now
+
+Phase 01 preparation can start now: backlog, requirement mapping, wireframes, account ownership, sandbox preparation and legal-policy drafting. G-01 remains pending; record overall architecture approval before framework-specific scaffolding. The [implementation plan, section 1.2](<../planning/ALT IN ONE – 3D Printing Platform - Implementation Plan.md#12-what-can-start-while-decisions-are-pending>) lists what can proceed and which later work depends on each unresolved decision. This readiness review does not approve those decisions automatically.
 
 After G-01 approves the baseline, the team can safely continue repository scaffolding, CI, module boundaries, local environments, audit foundations, generic adapters, OpenAPI conventions, test infrastructure and non-production fixtures.
 
