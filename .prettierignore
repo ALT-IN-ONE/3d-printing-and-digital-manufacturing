@@ -1,0 +1,11 @@
+pnpm-lock.yaml
+.next
+dist
+node_modules
+coverage
+docs/
+README.md
+CONTRIBUTING.md
+LICENSE.md
+.github/workflows/restrict-pr-source.yml
+apps/web/next-env.d.ts
