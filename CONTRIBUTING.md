@@ -88,12 +88,17 @@ This branch was created to build the project's foundation.
 - Keep functions, classes and modules focused on a single responsibility.
 - Avoid duplicated code, unnecessary complexity and unrelated changes.
 - Follow SOLID, DRY, KISS and separation-of-concerns principles where appropriate.
+- Build only the behavior currently required; avoid speculative abstractions and dependencies. Prefer explicit, simple code that another developer can understand and change.
+- Respect architecture module boundaries. Keep authoritative business rules in the owning API module, and keep controllers and UI components focused on their own responsibilities.
+- Use strict TypeScript checks and validate external data at system boundaries. Explain any necessary type-check or lint suppression in the change.
 - Validate inputs and handle errors clearly and securely.
 - Keep secrets, credentials and environment-specific values outside the source code.
 - Use the project's configured formatter and linter before committing.
+- Run the configured type checks, relevant tests and build checks before requesting review. Keep the lockfile and documented runtime/package-manager versions current.
 - Add or update tests when behavior changes.
 - Document public APIs and any business logic that is not immediately clear.
 - Do not introduce breaking changes without prior discussion and approval.
+- Remove obsolete code and temporary debugging. Track necessary follow-up work with an issue or decision ID and an owner; do not silently turn pending business proposals into final behavior.
 
 Code must satisfy the project's automated checks and review requirements before it can be merged.
 

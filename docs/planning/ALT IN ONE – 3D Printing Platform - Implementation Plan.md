@@ -2,13 +2,14 @@
 
 **Status:** Draft for team approval
 **Prepared:** 27 December 2026
+**Readiness and engineering guidance updated:** 30 December 2026
 **Scope:** Release 1 (SRS Phase 1: digital manufacturing services and retail shop)
 **Duration:** 15 weeks, 30 implementation phases (28 December 2026 to 9 April 2027)
 
 **Source documents**
 
 - Software Requirements Specification (SRS), version 1.1. It is authoritative for requirements.
-- Project Foundation and Technical Architecture (20 December 2026). It is authoritative for structure and stack.
+- Project Foundation and Technical Architecture (current version). Overall architecture and stack are approved under G-01 as of 30 December 2026; individually pending business decisions remain open.
 - Project Execution Plan. It provides the delivery method, work breakdown and quality approach.
 - Adopted business directions D-001 to D-015; D-014 cancellation/refund details and D-015 minimum-printing-fee values are still pending.
 - `CONTRIBUTING.md`. It is authoritative for branch and pull-request workflow.
@@ -37,6 +38,23 @@ These are assumptions, not confirmed facts. Re-plan if any of them is wrong.
 | The Bambu Lab X2D Combo is on site before Phase 29. | The physical dry run and pricing calibration move. |
 
 **Schedule warning.** The scope is large for 15 weeks and the plan has no spare phases. Delivery dates are flexible; re-plan when actual capacity or technical findings change. Section 8 lists optional scope that can be deferred first.
+
+### 1.2 What can start while decisions are pending
+
+Start Phase 01 and the Phase 02 technical foundation now. G-01 overall architecture approval was recorded on 30 December 2026. Mixed orders (O-01) and other pending business decisions can be discussed alongside foundation work; settle each before finalizing the behavior that depends on it.
+
+| Work | When it can start | Decision or input to respect |
+| --- | --- | --- |
+| Backlog, requirement mapping, wireframes, account ownership and policy drafting | Now | Assign owners/dates for open decisions; drafts and mock values are not public policies or production data. |
+| Phase 02 workspace, web/API skeletons, local services, shared tooling and CI | Now; G-01 is confirmed | Implement the documented module boundaries and contributor standards. |
+| Phase 03 staging, health checks, API conventions, redacted logging, outbox and job infrastructure | After the foundation is available | External account access is needed for deployment; local work can use adapters and test fixtures. |
+| Phase 04 upload, preview and PayHere sandbox proofs | After the required local/staging setup | Run these while O-01/O-02 are discussed; finalize affected order/quotation schemas and state machines after those decisions. |
+| Phase 05 customer authentication and Phase 06 permissions/audit | After identity contracts and required infrastructure are ready | O-12 is confirmed. Configure Google credentials before testing Google sign-in; apply the documented linking rules. |
+| File lifecycle and request/preview behavior | Follow Phases 08/09 | Confirm O-07 retention edge cases and O-10 units before finalizing their behavior. |
+| Pricing, quotations, reservations, checkout and cancellation | Follow their scheduled phases | Settle O-03/O-04/D-015 before pricing calibration, O-09/O-13 before quotations, O-06 before reservations, O-05 before delivery pricing and D-014 before refund behavior. Bank-transfer reservation duration is confirmed in A-09; remaining O-06 cases still need a decision. |
+| Public policy publication and production launch | After their acceptance gates pass | Legal drafts, payment approval, real prices/stock, printer calibration and tested recovery must be complete as required by sections 5 and 7. |
+
+When a decision changes, update its readiness-register entry, the affected requirements, architecture, phase tasks and acceptance checks together. Track any code/schema impact in the backlog. Do not encode a proposal as a final rule merely to keep implementation moving.
 
 ---
 
@@ -89,15 +107,21 @@ docs/
 7. Every protected endpoint checks both permission and record ownership on the server.
 8. External providers sit behind adapters. Emails and other side effects go through an outbox, so a provider outage cannot roll back or lose an order.
 9. Product items can never own designs, quotations or print jobs. Enforce this in code and with database constraints.
+10. Follow the [coding standards in CONTRIBUTING.md](<../../CONTRIBUTING.md#coding-standards-and-engineering-principles>) in every phase. Use meaningful names, focused functions/components and explicit responsibilities. Apply SOLID, DRY, KISS and separation of concerns where they improve clarity; avoid speculative features, abstractions and dependencies.
+11. Keep controllers and UI components focused on transport/display; put authoritative business rules in the owning API use case or service. Share stable contracts and technical tooling without duplicating domain rules across the web app and API.
+12. Enable strict TypeScript checks. Validate external data at entry points, handle failures explicitly, and keep logs free of secrets and private data. Use reviewed migrations, database constraints and idempotent handlers for consistency.
+13. Keep changes small and reviewable. Document important tradeoffs and follow-up work with an owner; remove obsolete code and temporary debugging before merge. Record unresolved policy dependencies by decision ID.
 
 ### 2.3 Definition of Done
 
 - Code is reviewed by another developer and merged through a pull request.
+- Formatting, lint, strict type checking, relevant tests and build checks pass. Review checks readability, module boundaries, security and unnecessary complexity as well as functionality.
 - Unit tests cover business rules, and API tests cover new endpoints including the "not allowed" cases.
 - Target about 80% coverage on pricing, authentication, payments, inventory and order state.
 - Database changes ship as reviewed migrations.
 - OpenAPI, the traceability matrix and relevant docs are updated.
 - The feature works on staging (from Phase 03) and on a mobile-width screen.
+- No secrets, unexplained check suppressions, obsolete code or temporary debugging remain. Any deliberately deferred work has a tracked issue/decision and owner; required behavior is not silently deferred.
 
 ### 2.4 Branching and environments
 
@@ -113,7 +137,7 @@ The [Implementation Readiness Register](<../decisions/Implementation Readiness R
 
 ### 3.1 Remaining conflicts in the source documents
 
-None currently. Named decisions are recorded as confirmed while overall architecture approval remains transparently tracked as G-01; that is an approval gate, not a source-document conflict.
+None currently. Overall technical architecture approval is recorded under G-01. Mixed orders and other pending decisions remain explicitly identified in the decision schedule.
 
 ### 3.2 Decision schedule
 
@@ -181,13 +205,17 @@ Each short row above is only a schedule pointer. The [Implementation Readiness R
 ### Phase 01 — Kickoff, decisions and external accounts
 **Week 1A** · **Goal:** Remove blockers that have long lead times.
 
-- Approve the SRS, the architecture decisions (architecture document, section 10) and this plan.
+This phase combines planning and practical setup: record the technical direction, assign people and decision dates, verify access to business accounts, prepare sandbox access and gather business inputs. It does not require the complete application or finished public policies. Draft policies now from confirmed decisions, then revise them as features and provider settings are implemented. Before Phase 07 publication, check that every statement matches the behavior actually available to customers.
+
+- Review the adopted SRS and delivery plan, and assign owners for any remaining scope or schedule questions.
+- Use the overall architecture approved under G-01 on 30 December 2026 (architecture section 10). Production URLs are confirmed; schedule DNS setup separately. Discuss O-01 and other pending decisions before their affected implementation work, and record later changes in all affected documents.
 - Record the confirmed O-11 hosting budget/owners and schedule owners for unresolved decisions.
 - Create the separate PayHere sandbox account and collect the business/bank documents required for the live application. Do not submit the production website/domain for live approval until the real catalogue, contact details and approved policies are public in Phase 07.
 - Record that `altinone.com` is owned through Porkbun, verify business-controlled registrar/DNS access and recovery contacts, and create GitHub, Cloudflare, database, Resend and Sentry accounts under business ownership.
 - Ask the product owner for pricing inputs (O-04) and confirm the printer delivery date.
 - Create the backlog, risk register, traceability matrix (seeded from Appendix A) and the first decision records.
 - Name an owner for each module and for release approval.
+- Assign owners to the Terms and Privacy drafts; retain unresolved placeholders and link policy-dependent decisions to their affected phases. Final legal wording and production verification are later acceptance tasks.
 
 **Requirements:** Project setup; NFR-040 started.
 **Done when:** Approvals are recorded, accounts exist, and every open decision has an owner and date.
@@ -195,7 +223,7 @@ Each short row above is only a schedule pointer. The [Implementation Readiness R
 ### Phase 02 — Monorepo, local environment and CI
 **Week 1B** · **Goal:** Any developer can run the whole system with one command.
 
-- **Platform:** Create the pnpm and Turborepo workspace, shared lint, format and TypeScript settings, and Docker Compose services.
+- **Platform:** Create the pnpm and Turborepo workspace, shared lint/format configuration, strict TypeScript settings and Docker Compose services. Document supported runtime/package-manager versions and commit the lockfile for reproducible installs.
 - **Backend:** Scaffold NestJS with the thirteen module folders, configuration validation and a health endpoint.
 - **Frontend:** Scaffold Next.js with Tailwind, the shared UI package and layouts for public, customer and staff areas.
 - **CI:** On every pull request run lint, type check, tests, build and dependency audit. Protect both `dev` and `main`; require feature pull requests to target `dev` and release pull requests to flow from `dev` to `main`.
