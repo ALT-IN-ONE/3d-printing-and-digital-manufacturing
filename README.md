@@ -129,6 +129,26 @@ The project is being developed incrementally, with an initial focus on establish
 
 Before starting development, read the [Developer Contribution Guidelines](CONTRIBUTING.md) for the required branch and pull request workflow.
 
+## Local development
+
+Use Node.js 24, Corepack, Docker with Compose, and the pinned pnpm version in `package.json`. From a fresh clone:
+
+```bash
+corepack enable
+cp .env.example .env
+# Set new local-only passwords in .env and update DATABASE_URL to match.
+pnpm install --frozen-lockfile
+pnpm dev
+```
+
+On PowerShell, copy the environment template with `Copy-Item .env.example .env`. If Corepack cannot create global shims without administrator access, run `New-Item -ItemType Directory .corepack-bin -Force`, then `corepack enable --install-directory .corepack-bin`, and add that directory to the current shell with `$env:PATH="$(Resolve-Path .corepack-bin);$env:PATH"`.
+
+`pnpm dev` starts local PostgreSQL, an S3 test service and a mail catcher, then the web and API development servers. The public area is at `http://127.0.0.1:3000`, with customer and staff layout shells at `/customer` and `/staff`. The API health endpoint is `http://127.0.0.1:4000/health`. The S3 endpoint is `http://127.0.0.1:9090` with a `local-designs` bucket; the mail catcher is at `http://127.0.0.1:8025`. Run `docker compose down` when finished; omit `-v` to keep local data.
+
+Before a pull request, run `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build` and `pnpm audit --audit-level=high`. CI repeats these checks for pull requests to `dev` and `main`. Branch protection must require the `verify` check to prevent merging a failing test.
+
+The Phase 02 API health check confirms the process is running; database-backed readiness and staging deployment are Phase 03 work. The customer and staff routes have no authentication or business features yet. The local S3 service implements a subset of S3 and does not validate presigned URL signatures or expiry. Use a separate R2 test bucket for the Phase 04 signed-upload proof.
+
 ---
 
 **Developed under [ALT IN ONE](https://github.com/ALT-IN-ONE)**
