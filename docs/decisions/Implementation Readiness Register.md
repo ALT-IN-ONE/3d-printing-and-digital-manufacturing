@@ -2,7 +2,7 @@
 
 **Status:** Draft for team review
 
-**Updated:** 29 December 2026
+**Updated:** 30 December 2026
 
 **Purpose:** Explain every unresolved decision, risk and external input that can affect Release 1, in enough detail for the team to decide it without guessing.
 
@@ -30,7 +30,7 @@ Confirmed baseline facts no longer needing attention: the staffing/availability 
 
 | ID | Situation and “what if” scenario | Decision record | Implementation timing |
 | --- | --- | --- | --- |
-| G-01 | **Overall architecture approval.** Several named operational decisions are now confirmed, but the team has not yet recorded formal approval of the whole Next.js/NestJS/PostgreSQL/Prisma/R2 modular-monolith baseline. Rejecting that foundation after scaffolding could cause major rework. | **Status: Pending.** **Decided:** the named Yes decisions are approved; the remaining stack/foundation rows in architecture section 10 still need one recorded approval or amendment. **Ref:** [Architecture, section 10](<../architecture/Project Foundation and Technical Architecture.md#10-decisions-for-team-approval>). | **Now:** approve or amend the remaining foundation before scaffolding. |
+| G-01 | **Overall architecture approval.** The project needs an agreed technical foundation before framework-specific work begins. | **Status: Yes.** **Decided:** the project owner confirmed the overall architecture on 30 December 2026: TypeScript monorepo, modular monolith, module rules, Next.js/NestJS and PostgreSQL on Neon with Prisma. Production URLs `3d.altinone.com` and `api.3d.altinone.com` are confirmed too; DNS access/configuration remains under G-07. O-01 mixed orders and the other explicitly pending decisions remain open. **Ref:** [Architecture, section 10](<../architecture/Project Foundation and Technical Architecture.md#10-decisions-and-approval-status>). | Gate satisfied; foundation implementation can proceed. |
 | G-02 | **Production runtime and background jobs.** Upload processing, email outbox, retention deletion and reservation expiry must continue without a browser request. If the selected API host sleeps, has short execution limits or is too expensive when continuously polling, jobs can be delayed or lost. | **Status: Yes.** **Decided:** use Docker on Render in Singapore. Staging uses free web/API services plus one five-minute cron task for queued email, stock release and retention. Production uses two always-on services: web, and API/jobs. Jobs use database state, are idempotent and run only once per environment. Monthly infrastructure spending ceiling: USD 60, excluding payment fees and GitHub seats. **Ref:** O-11 and architecture sections 2 and 11. | Provision in Phases 01/03; prove scheduling and duplicate prevention before production. |
 | G-03 | **Database recovery capability.** If a deployment, operator mistake or database failure corrupts production data, ordinary daily snapshots may lose much more than four hours. The purchased database plan must actually support the agreed recovery window. | **Status: Yes.** **Decided:** Neon Free is test-only; move to usage-based Neon Launch before real customer data and configure seven days of point-in-time recovery. Export an encrypted database copy to separate Backblaze B2 storage every four hours; retain four-hourly copies for two days and one daily copy for 30 days. RPO is 4 hours and RTO is 2 hours. **Ref:** O-14 and architecture section 8. | Configure in Phase 03; timed restore remains a go-live proof. |
 | G-04 | **Physical printer configuration.** If the purchased X2D configuration, nozzles, build volume, AMS options or supported materials differ from assumptions, compatibility checks, profiles and prices will be wrong. Marketing specifications alone are not enough for production calibration. | **Status: Yes.** **Decided:** published X2D figures are only initial configuration. Record and verify the delivered unit's voltage, serial, firmware, nozzles, AMS, usable build volume, warranty/repair path, spares and ventilation; benchmark every supported material for real weight and time. Two-nozzle jobs must use the verified smaller build envelope. **Ref:** D-001 to D-003, SRS section 5 and implementation Phase 20. | The policy is confirmed; physical verification remains required before Phase 29/go-live. |
@@ -74,7 +74,7 @@ D-001 to D-015 are adopted. The following are not reopened decisions; only their
 
 ## 5. Remaining source conflicts
 
-No unresolved source-document conflicts are currently recorded. The architecture now distinguishes confirmed named decisions from the remaining overall approval tracked by G-01; G-01 is a governance gate, not a contradiction between documents.
+No unresolved source-document conflicts are currently recorded. Overall technical approval is recorded under G-01, while mixed orders and other pending policies retain their individual statuses.
 
 ## 6. Assumptions and operational risks
 
@@ -109,9 +109,9 @@ These are not another architecture phase. They are the real business data, crede
 
 ## 8. What implementation can continue without deciding everything now
 
-Phase 01 preparation can start now: backlog, requirement mapping, wireframes, account ownership, sandbox preparation and legal-policy drafting. G-01 remains pending; record overall architecture approval before framework-specific scaffolding. The [implementation plan, section 1.2](<../planning/ALT IN ONE – 3D Printing Platform - Implementation Plan.md#12-what-can-start-while-decisions-are-pending>) lists what can proceed and which later work depends on each unresolved decision. This readiness review does not approve those decisions automatically.
+G-01 is confirmed as of 30 December 2026. Phase 01 preparation and Phase 02 foundation implementation can proceed. The [implementation plan, section 1.2](<../planning/ALT IN ONE – 3D Printing Platform - Implementation Plan.md#12-what-can-start-while-decisions-are-pending>) lists work that can proceed and the later work dependent on unresolved decisions. O-01 and other pending decisions still need their own confirmation.
 
-After G-01 approves the baseline, the team can safely continue repository scaffolding, CI, module boundaries, local environments, audit foundations, generic adapters, OpenAPI conventions, test infrastructure and non-production fixtures.
+The approved baseline supports repository scaffolding, CI, module boundaries, local environments, audit foundations, generic adapters, OpenAPI conventions, test infrastructure and non-production fixtures.
 
 G-02/O-11, G-03/O-14, O-08, O-12 and O-15 to O-18 are now confirmed implementation baselines. **O-01 and O-02 remain the immediate core order/quote decisions.** Implementation may proceed on confirmed items while keeping limits, provider credentials and prices configurable. G-04, A-05 and A-06 still require physical/technical proof, but their fallback policies are decided. D-014, D-015, legal/accounting determinations and real operational inputs remain unresolved where stated.
 

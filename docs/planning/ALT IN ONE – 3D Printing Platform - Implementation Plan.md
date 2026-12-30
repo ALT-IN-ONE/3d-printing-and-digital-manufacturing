@@ -2,14 +2,14 @@
 
 **Status:** Draft for team approval
 **Prepared:** 27 December 2026
-**Readiness and engineering guidance updated:** 29 December 2026
+**Readiness and engineering guidance updated:** 30 December 2026
 **Scope:** Release 1 (SRS Phase 1: digital manufacturing services and retail shop)
 **Duration:** 15 weeks, 30 implementation phases (28 December 2026 to 9 April 2027)
 
 **Source documents**
 
 - Software Requirements Specification (SRS), version 1.1. It is authoritative for requirements.
-- Project Foundation and Technical Architecture (current version). It defines structure and stack; remaining approval is tracked as G-01.
+- Project Foundation and Technical Architecture (current version). Overall architecture and stack are approved under G-01 as of 30 December 2026; individually pending business decisions remain open.
 - Project Execution Plan. It provides the delivery method, work breakdown and quality approach.
 - Adopted business directions D-001 to D-015; D-014 cancellation/refund details and D-015 minimum-printing-fee values are still pending.
 - `CONTRIBUTING.md`. It is authoritative for branch and pull-request workflow.
@@ -41,12 +41,12 @@ These are assumptions, not confirmed facts. Re-plan if any of them is wrong.
 
 ### 1.2 What can start while decisions are pending
 
-Start Phase 01 now. G-01 still requires recorded approval of the overall architecture before framework-specific scaffolding; the confirmed individual decisions do not close that gate automatically. Pending business decisions block the work that depends on them, rather than every phase.
+Start Phase 01 and the Phase 02 technical foundation now. G-01 overall architecture approval was recorded on 30 December 2026. Mixed orders (O-01) and other pending business decisions can be discussed alongside foundation work; settle each before finalizing the behavior that depends on it.
 
 | Work | When it can start | Decision or input to respect |
 | --- | --- | --- |
 | Backlog, requirement mapping, wireframes, account ownership and policy drafting | Now | Assign owners/dates for open decisions; drafts and mock values are not public policies or production data. |
-| Phase 02 workspace, web/API skeletons, local services, shared tooling and CI | After G-01 approval is recorded | Implement the documented module boundaries and contributor standards. |
+| Phase 02 workspace, web/API skeletons, local services, shared tooling and CI | Now; G-01 is confirmed | Implement the documented module boundaries and contributor standards. |
 | Phase 03 staging, health checks, API conventions, redacted logging, outbox and job infrastructure | After the foundation is available | External account access is needed for deployment; local work can use adapters and test fixtures. |
 | Phase 04 upload, preview and PayHere sandbox proofs | After the required local/staging setup | Run these while O-01/O-02 are discussed; finalize affected order/quotation schemas and state machines after those decisions. |
 | Phase 05 customer authentication and Phase 06 permissions/audit | After identity contracts and required infrastructure are ready | O-12 is confirmed. Configure Google credentials before testing Google sign-in; apply the documented linking rules. |
@@ -137,7 +137,7 @@ The [Implementation Readiness Register](<../decisions/Implementation Readiness R
 
 ### 3.1 Remaining conflicts in the source documents
 
-None currently. Named decisions are recorded as confirmed while overall architecture approval remains transparently tracked as G-01; that is an approval gate, not a source-document conflict.
+None currently. Overall technical architecture approval is recorded under G-01. Mixed orders and other pending decisions remain explicitly identified in the decision schedule.
 
 ### 3.2 Decision schedule
 
@@ -207,8 +207,8 @@ Each short row above is only a schedule pointer. The [Implementation Readiness R
 
 This phase combines planning and practical setup: record the technical direction, assign people and decision dates, verify access to business accounts, prepare sandbox access and gather business inputs. It does not require the complete application or finished public policies. Draft policies now from confirmed decisions, then revise them as features and provider settings are implemented. Before Phase 07 publication, check that every statement matches the behavior actually available to customers.
 
-- Approve the SRS, the architecture decisions (architecture document, section 10) and this plan.
-- For G-01, review and accept or amend the remaining foundation choices in architecture section 10; record the approver, date and scope there and update G-01 in the readiness register. This approves the technical starting point, not pending business policies or proof-of-concept results.
+- Review the adopted SRS and delivery plan, and assign owners for any remaining scope or schedule questions.
+- Use the overall architecture approved under G-01 on 30 December 2026 (architecture section 10). Production URLs are confirmed; schedule DNS setup separately. Discuss O-01 and other pending decisions before their affected implementation work, and record later changes in all affected documents.
 - Record the confirmed O-11 hosting budget/owners and schedule owners for unresolved decisions.
 - Create the separate PayHere sandbox account and collect the business/bank documents required for the live application. Do not submit the production website/domain for live approval until the real catalogue, contact details and approved policies are public in Phase 07.
 - Record that `altinone.com` is owned through Porkbun, verify business-controlled registrar/DNS access and recovery contacts, and create GitHub, Cloudflare, database, Resend and Sentry accounts under business ownership.
