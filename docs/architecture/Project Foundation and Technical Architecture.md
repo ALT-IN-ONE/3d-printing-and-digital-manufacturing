@@ -1,10 +1,10 @@
 # Project Foundation and Technical Architecture
 
-**Status:** Version 1.0; named decisions confirmed on 28 December 2026, remaining approvals tracked in the readiness register
-**Date:** 28 December 2026 (first draft 20 December 2026)
+**Status:** Version 1.0; overall technical architecture approved on 30 December 2026; pending business decisions remain tracked in the readiness register
+**Date:** 30 December 2026 (first draft 20 December 2026)
 **Scope:** Phase 1 platform foundation
 
-This document turns the [Software Requirements Specification](<../requirements/3D Printing & Digital Manufacturing Platform SRS.md>) into a practical technical direction. The team should use it to confirm the architecture, stack, module boundaries, data approach and operational services before implementation begins. Plain-language reasons for the choices are in the ALT IN ONE Decision Guide.
+This document turns the [Software Requirements Specification](<../requirements/3D Printing & Digital Manufacturing Platform SRS.md>) into the approved technical starting point for implementation: architecture, stack, module boundaries, data approach and operational services. Section 10 records confirmed choices and explicitly pending decisions. Plain-language reasons for the choices are in the ALT IN ONE Decision Guide.
 
 **Guiding principle:** spend money only where failure would cost more than the service. Every paid item has a named trigger.
 
@@ -44,6 +44,10 @@ Do not begin with microservices. They would add service deployment, networking, 
 
 14. Slicing, printer operation, quality inspection and courier handling stay manual in Phase 1, as required by the SRS.
 15. A change to a choice in section 2 is recorded in a short decision record.
+
+**Implementation quality**
+
+Every module follows the [contributor coding standards](<../../CONTRIBUTING.md#coding-standards-and-engineering-principles>) and the [implementation plan's developer rules and Definition of Done](<../planning/ALT IN ONE – 3D Printing Platform - Implementation Plan.md#22-rules-every-developer-follows>). Keep code focused and readable, apply SOLID/DRY/KISS where useful, use strict type checks and validated boundaries, and avoid speculative abstractions. PR review and CI must check these expectations alongside functional correctness.
 
 ## 2. Recommended technology stack
 
@@ -221,7 +225,7 @@ Use **Cloudflare R2** as the object store. Keep only file metadata, ownership, h
 
 ## 9. Domains, email and environment separation
 
-ALT IN ONE already owns `altinone.com`, registered through Porkbun. Before deployment, verify that at least two business-controlled administrators can access the registrar and DNS account, recovery details are current, and the required records can be changed. The proposed public names are:
+ALT IN ONE already owns `altinone.com`, registered through Porkbun. Before deployment, verify that at least two business-controlled administrators can access the registrar and DNS account, recovery details are current, and the required records can be changed. The confirmed production names are:
 
 | Purpose     | Production name                 |
 | ----------- | ------------------------------- |
@@ -239,19 +243,21 @@ Use two email channels:
 
 Use Resend for transactional email, Umami Cloud for product analytics, Sentry for errors and Better Stack for uptime. Do not send names, email addresses, phone numbers, postal addresses, payment data, customer filenames/content, authentication tokens, signed URLs or tracking links to analytics or monitoring. Strip sensitive query parameters and use a local mail catcher during development. Provider plan limits and data-processing terms must be reviewed before production.
 
-## 10. Decisions for team approval
+## 10. Decisions and approval status
+
+**G-01 approval record:** Confirmed by the project owner in the project discussion on **30 December 2026**. Approval covers the overall technical architecture, TypeScript monorepo, modular monolith, module rules, Next.js/NestJS and PostgreSQL on Neon with Prisma as the implementation baseline. Production URLs are also confirmed. Mixed-order behavior (O-01) and other explicitly pending business/policy decisions remain open and will be updated after discussion. Technical proofs and release acceptance checks remain required.
 
 | Decision | Recommendation | Status |
 | --- | --- | --- |
-| Architecture and rules | TypeScript monorepo, modular monolith, rules in section 1 | Ready to approve |
-| Frontend/backend | Next.js + NestJS | Ready to approve |
-| Data access | PostgreSQL on Neon + Prisma | Ready to approve |
+| Architecture and rules | TypeScript monorepo, modular monolith, rules in section 1 | Confirmed, 30 December 2026 |
+| Frontend/backend | Next.js + NestJS | Confirmed, 30 December 2026 |
+| Data access | PostgreSQL on Neon + Prisma | Confirmed, 30 December 2026 |
 | Hosting | Render, Singapore, two production services; USD 60 monthly infrastructure ceiling | Confirmed; prove in section 13 and re-check price before purchase |
 | Object storage and backup | R2, with nightly new-object copy to isolated Backblaze B2 | Confirmed; prove copy, deletion and restore |
 | Recovery targets | RPO 4 hours, RTO 2 hours, 7-day point-in-time recovery, 4-hourly copies for 2 days and daily copies for 30 days | Confirmed; prove by timed restore |
 | Mixed orders | One quote-gated payment and one dispatch after every item is ready | Confirm `O-01` with operations |
 | Email, monitoring, analytics | Resend, Sentry, Better Stack, Umami Cloud | Confirmed; redact sensitive data and re-check plan terms |
-| Production URLs | `3d.altinone.com` and `api.3d.altinone.com` | Verify DNS access |
+| Production URLs | `3d.altinone.com` and `api.3d.altinone.com` | Confirmed, 30 December 2026; DNS access/setup remains an operational task under G-07 |
 | Customer sign-in | Email/password and Google, with the rules in section 12 | Confirmed |
 | Monthly spending ceiling | USD 60, excluding payment fees and GitHub seats | Confirmed |
 
