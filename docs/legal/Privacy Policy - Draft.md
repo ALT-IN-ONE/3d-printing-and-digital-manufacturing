@@ -2,9 +2,12 @@
 
 **Status:** Working draft - not approved for publication
 **Draft date:** 28 December 2026
+**Drafting guidance updated:** 30 December 2026
 **Owner:** Privacy/legal owner to be assigned
 
 This draft describes the intended data handling of the Phase 1 platform. It must be completed from the real data map, provider contracts and Sri Lankan legal advice before publication. Text marked **[TO CONFIRM]** is unresolved.
+
+The platform is still being implemented. References to data collection, providers, security and deletion describe the intended design rather than verified operating controls. Update this draft as decisions and deployed settings become known. Before publication, compare it with the actual data fields, provider accounts, cookies, logs, retention jobs and recovery process; disclose only processing that is enabled and verify every claimed control. Drafting can start before the complete application exists.
 
 ## 1. Who controls personal data
 
@@ -132,6 +135,7 @@ Privacy questions or requests may be sent to **[TO CONFIRM privacy email, phone 
 
 ## Publication blockers
 
+- [ ] Verify the described data handling and security controls against the actual release and provider configuration; remove claims about features or controls that are not operating.
 - [ ] Complete the controller identity, privacy contact and data map.
 - [ ] Confirm lawful bases, individual-right workflow, age rules and breach procedure.
 - [ ] Confirm every provider contract, region, subprocessor and cross-border safeguard.

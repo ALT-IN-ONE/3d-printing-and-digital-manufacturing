@@ -2,9 +2,12 @@
 
 **Status:** Working draft - not approved for publication or customer acceptance
 **Draft date:** 28 December 2026
+**Drafting guidance updated:** 30 December 2026
 **Owner:** Business/legal owner to be assigned
 
 This draft converts current product decisions into a reviewable public-policy structure. Text marked **[TO CONFIRM]** must be completed and reviewed by a qualified Sri Lankan legal adviser before the policy is published or used at checkout.
+
+The platform is still being implemented. Clauses describe the intended service and do not certify that a feature is already available. Keep this draft current when confirmed decisions change. Before publication, compare it with the implemented checkout, approval, payment, delivery and retention flows; remove or correct promises that the released service cannot meet. Drafting may proceed during Phase 01; final publication is a Phase 07 acceptance task.
 
 ## 1. Who we are
 
@@ -131,6 +134,7 @@ Questions about an order or these Terms may be sent to **[TO CONFIRM support ema
 
 ## Publication blockers
 
+- [ ] Verify the wording against the features actually released, including account linking, quotation/design acceptance, payment evidence and file deletion.
 - [ ] Complete legal identity, contact and registration details.
 - [ ] Approve O-01 mixed-order flow and D-014 cancellation/refund matrix.
 - [ ] Confirm D-015 minimum printing fee wording and tax treatment.

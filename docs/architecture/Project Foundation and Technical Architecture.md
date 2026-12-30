@@ -245,6 +245,10 @@ Use Resend for transactional email, Umami Cloud for product analytics, Sentry fo
 
 ## 10. Decisions for team approval
 
+**How to close G-01:** the project owner and technical lead (the same person may currently hold both roles) review the remaining foundation rows below: TypeScript monorepo/modular monolith and its module rules, Next.js/NestJS, and PostgreSQL/Neon/Prisma. Accept them as the implementation starting point or specify amendments. Record the approver, date and exact scope in this section; change the relevant rows to confirmed and update G-01 in the readiness register in the same change. Acceptance can be given in a PR or project discussion and copied here. No special approval system is required. This does not approve O-01, pricing/refund policies or other pending decisions, and technical proofs remain required.
+
+G-01 approval record: **Pending** — approver, approval date and scope have not yet been recorded.
+
 | Decision | Recommendation | Status |
 | --- | --- | --- |
 | Architecture and rules | TypeScript monorepo, modular monolith, rules in section 1 | Ready to approve |

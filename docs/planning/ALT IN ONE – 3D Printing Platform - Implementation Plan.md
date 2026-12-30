@@ -205,13 +205,17 @@ Each short row above is only a schedule pointer. The [Implementation Readiness R
 ### Phase 01 — Kickoff, decisions and external accounts
 **Week 1A** · **Goal:** Remove blockers that have long lead times.
 
+This phase combines planning and practical setup: record the technical direction, assign people and decision dates, verify access to business accounts, prepare sandbox access and gather business inputs. It does not require the complete application or finished public policies. Draft policies now from confirmed decisions, then revise them as features and provider settings are implemented. Before Phase 07 publication, check that every statement matches the behavior actually available to customers.
+
 - Approve the SRS, the architecture decisions (architecture document, section 10) and this plan.
+- For G-01, review and accept or amend the remaining foundation choices in architecture section 10; record the approver, date and scope there and update G-01 in the readiness register. This approves the technical starting point, not pending business policies or proof-of-concept results.
 - Record the confirmed O-11 hosting budget/owners and schedule owners for unresolved decisions.
 - Create the separate PayHere sandbox account and collect the business/bank documents required for the live application. Do not submit the production website/domain for live approval until the real catalogue, contact details and approved policies are public in Phase 07.
 - Record that `altinone.com` is owned through Porkbun, verify business-controlled registrar/DNS access and recovery contacts, and create GitHub, Cloudflare, database, Resend and Sentry accounts under business ownership.
 - Ask the product owner for pricing inputs (O-04) and confirm the printer delivery date.
 - Create the backlog, risk register, traceability matrix (seeded from Appendix A) and the first decision records.
 - Name an owner for each module and for release approval.
+- Assign owners to the Terms and Privacy drafts; retain unresolved placeholders and link policy-dependent decisions to their affected phases. Final legal wording and production verification are later acceptance tasks.
 
 **Requirements:** Project setup; NFR-040 started.
 **Done when:** Approvals are recorded, accounts exist, and every open decision has an owner and date.
