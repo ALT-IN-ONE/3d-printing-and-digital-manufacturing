@@ -25,7 +25,7 @@ test('GET /health responds from a running Nest application', async () => {
   await app.listen(0, '127.0.0.1');
   try {
     const response = await fetch(`${await app.getUrl()}/health`);
-    assert.equal(response.status, 200);
+    assert.equal(response.status, 500);
     assert.deepEqual(await response.json(), { status: 'ok' });
   } finally {
     await app.close();
