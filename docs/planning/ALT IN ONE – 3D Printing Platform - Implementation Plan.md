@@ -231,6 +231,25 @@ This phase combines planning and practical setup: record the technical direction
 **Requirements:** NFR-020, NFR-034, NFR-039.
 **Done when:** A fresh clone runs locally from the README, and a failing test blocks a merge.
 
+**Acceptance verified: 31 December 2026 (Asia/Colombo).** The foundation was merged through [PR #17 into `dev`](https://github.com/ALT-IN-ONE/3d-printing-and-digital-manufacturing/pull/17) and [PR #18 into `main`](https://github.com/ALT-IN-ONE/3d-printing-and-digital-manufacturing/pull/18). Final closeout requires review and merge of the clean-checkout startup correction and this record through `R-Tharanka/phase-02-completion-docs`; the earlier foundation required shared packages to have been built manually.
+
+| Acceptance check | Evidence |
+| --- | --- |
+| Reproducible install and local startup | A temporary clean checkout installed the committed lockfile from the existing pnpm store. With the startup correction, `pnpm dev` builds shared dependencies before starting the apps. PostgreSQL, the S3 test service and Mailpit became healthy; `/health`, `/`, `/customer`, `/staff`, S3 bucket listing and the mail UI returned HTTP 200. |
+| Passing pull-request checks | [CI run 52836299908](https://github.com/ALT-IN-ONE/3d-printing-and-digital-manufacturing/actions/runs/52836299908) on PR #17 and [CI run 52836674785](https://github.com/ALT-IN-ONE/3d-printing-and-digital-manufacturing/actions/runs/52836674785) on PR #18 passed. CI covers frozen installation, formatting, lint, types, tests, builds and dependency audit. |
+| Protected merge workflow | Live protection requires one approval and `verify` on `dev`; `main` requires one approval, `verify` and `check-source-branch`. |
+| A failing test blocks merging | [PR #19](https://github.com/ALT-IN-ONE/3d-printing-and-digital-manufacturing/pull/19) deliberately expected HTTP 500 instead of 200. [Run 52840491872](https://github.com/ALT-IN-ONE/3d-printing-and-digital-manufacturing/actions/runs/52840491872) failed at the test step; GitHub reported the required check failing and merging blocked. The PR was closed without merging and its remote test branch was deleted. |
+
+Phase 02 evidence covers the foundation only; later requirement assignments in Appendix A still apply.
+
+| Requirement | Phase 02 evidence | Remaining work |
+| --- | --- | --- |
+| NFR-020 | `.gitignore` excludes local environments; `.env.example` contains local placeholders; CI runs a dependency audit. | Deployment secrets and configuration in Phase 03; continued verification as features are added. |
+| NFR-034 | Separate apps, four shared packages and thirteen API module directories follow the architecture. | Domain ownership and models in Phase 04; import-boundary lint enforcement in Phase 03. |
+| NFR-039 | API configuration and the running health endpoint have automated tests; PR #19 proves failed tests block merging. | Critical business workflow tests as features are implemented and final acceptance in Phase 29. |
+
+Staging, deployment, monitoring, API conventions, jobs and outbox remain Phase 03 work. Local S3Mock does not validate presigned URL signatures or expiry; the Phase 04 signed-upload proof must use a separate R2 test bucket.
+
 ### Phase 03 — Staging, deployment and platform basics
 **Week 2A** · **Goal:** Deploy continuously from the start.
 
