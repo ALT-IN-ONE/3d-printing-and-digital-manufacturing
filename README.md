@@ -141,7 +141,7 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-On PowerShell, copy the environment template with `Copy-Item .env.example .env`. If Corepack cannot create global shims without administrator access, run `New-Item -ItemType Directory .corepack-bin -Force`, then `corepack enable --install-directory .corepack-bin`, and add that directory to the current shell with `$env:PATH="$(Resolve-Path .corepack-bin);$env:PATH"`.
+On PowerShell, copy the environment template with `Copy-Item .env.example .env`. You can run installation and startup as `corepack pnpm install --frozen-lockfile` and `corepack pnpm dev` without a global pnpm shim. The development launcher creates an ignored `.corepack-bin` directory and adds its pnpm shim to the child processes' `PATH`, so Turbo can launch workspace scripts. For other Turbo commands in a shell without pnpm on `PATH`, run `$env:PATH="$(Resolve-Path .corepack-bin);$env:PATH"` after the first startup.
 
 `pnpm dev` starts local PostgreSQL, an S3 test service and a mail catcher, then builds shared packages before starting the web and API development servers. The public area is at `http://127.0.0.1:3000`, with customer and staff layout shells at `/customer` and `/staff`. The API health endpoint is `http://127.0.0.1:4000/health`. The S3 endpoint is `http://127.0.0.1:9090` with a `local-designs` bucket; the mail catcher is at `http://127.0.0.1:8025`. Run `docker compose down` when finished; omit `-v` to keep local data.
 
