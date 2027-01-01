@@ -185,6 +185,8 @@ We will write clean, modular code (e.g. NestJS modules per domain, React compone
 
 Quality assurance is critical. We will use automated testing at all levels, following the **Test Pyramid**:
 
+Phase 02 uses Node's built-in test runner and `fetch` for API configuration and HTTP health checks. The [implementation plan's testing approach](<ALT IN ONE – 3D Printing Platform - Implementation Plan.md#6-testing-approach>) records this foundation tooling choice; the tools below are introduced as their feature coverage is needed.
+
 - **Unit Tests:** For every service, utility, and small component (Node/Nest services, React components, reducers, etc.). Target ~80% code coverage on critical modules (pricing logic, auth, order flows). Use Jest (for backend) and React Testing Library (frontend).
 - **Integration/API Tests:** Use Supertest or Postman/Newman to verify APIs end-to-end. Test key flows: user registration/login, order submission, quotation acceptance, payment handling, print job lifecycle. Each test covers multiple layers (controller → service → DB).
 - **Contract Tests:** For any third-party interactions (e.g. payment gateway, email service, courier APIs in future), we will use stubs or mocks to verify our integration code.

@@ -70,7 +70,7 @@ Every module follows the [contributor coding standards](<../../CONTRIBUTING.md#c
 | Error monitoring | **Sentry** | Shows failures before customers report them. |
 | Uptime monitoring | **Better Stack** | Free tier; alerts when the site is down. |
 | Product analytics | **Umami Cloud** | Cookie-free, with custom events for the upload and checkout steps. |
-| Testing | **Vitest/Jest, Supertest, Playwright** | Unit, API and end-to-end coverage. |
+| Testing | **Node test runner + fetch for Phase 02; Vitest/Jest, Supertest and Playwright for later feature testing as needed** | Foundation tests use the built-in runner; add feature-testing tools when the relevant coverage requires them. |
 | CI/CD | **GitHub Actions** | Lint, type check, test, build and migration checks. |
 
 Use stable supported versions when implementation starts; do not hard-code major version numbers in this document.
