@@ -147,6 +147,10 @@ On PowerShell, copy the environment template with `Copy-Item .env.example .env`.
 
 Before a pull request, run `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build` and `pnpm audit --audit-level=high`. CI repeats these checks for pull requests to `dev` and `main`. Both branches require one approving review and the passing `verify` check; `main` also requires `check-source-branch`. See the [Phase 02 acceptance record](<docs/planning/ALT IN ONE – 3D Printing Platform - Implementation Plan.md#phase-02--monorepo-local-environment-and-ci>) for evidence and closeout status.
 
+The shared UI and API contracts packages rebuild automatically while `pnpm dev` runs. Tailwind scans the shared UI source so its utility classes are included. Text files use LF line endings through `.gitattributes`; Windows batch files use CRLF. Run the formatter if your editor saves code with different line endings.
+
+Phase 02 tests use Node's built-in test runner and `fetch` to check API configuration and the running health endpoint. No business workflows are implemented yet. Requirement status and implementation/test evidence are maintained in [Appendix A of the implementation plan](<docs/planning/ALT IN ONE – 3D Printing Platform - Implementation Plan.md#appendix-a--requirement-coverage>).
+
 The Phase 02 API health check confirms the process is running; database-backed readiness and staging deployment are Phase 03 work. The customer and staff routes have no authentication or business features yet. The local S3 service implements a subset of S3 and does not validate presigned URL signatures or expiry. Use a separate R2 test bucket for the Phase 04 signed-upload proof.
 
 ---

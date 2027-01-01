@@ -94,6 +94,7 @@ This branch was created to build the project's foundation.
 - Validate inputs and handle errors clearly and securely.
 - Keep secrets, credentials and environment-specific values outside the source code.
 - Use the project's configured formatter and linter before committing.
+- Keep text files in LF format as defined in `.gitattributes`; Windows batch files use CRLF. Run the formatter after editing code. Avoid formatting unrelated documents.
 - Run the configured type checks, relevant tests and build checks before requesting review. Keep the lockfile and documented runtime/package-manager versions current.
 - Add or update tests when behavior changes.
 - Document public APIs and any business logic that is not immediately clear.
