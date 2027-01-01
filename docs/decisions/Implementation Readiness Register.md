@@ -109,7 +109,7 @@ These are not another architecture phase. They are the real business data, crede
 
 ## 8. What implementation can continue without deciding everything now
 
-G-01 is confirmed as of 30 December 2026. Phase 01 preparation and Phase 02 foundation implementation can proceed. The [implementation plan, section 1.2](<../planning/ALT IN ONE – 3D Printing Platform - Implementation Plan.md#12-what-can-start-while-decisions-are-pending>) lists work that can proceed and the later work dependent on unresolved decisions. O-01 and other pending decisions still need their own confirmation.
+G-01 is confirmed as of 30 December 2026. Phase 02 initial acceptance was verified on 31 December 2026, and PR #20 merged its startup correction and completion record into `dev`. The [Phase 02 acceptance record](<../planning/ALT IN ONE – 3D Printing Platform - Implementation Plan.md#phase-02--monorepo-local-environment-and-ci>) includes the 2 January 2027 review corrections for shared UI styling, development rebuilds, line endings and traceability; those corrections require review and CI before merge. Phase 01 account/ownership tasks retain their own statuses. The [implementation plan, section 1.2](<../planning/ALT IN ONE – 3D Printing Platform - Implementation Plan.md#12-what-can-start-while-decisions-are-pending>) lists work that can proceed and later decision dependencies. O-01 and other pending decisions still need their own confirmation.
 
 The approved baseline supports repository scaffolding, CI, module boundaries, local environments, audit foundations, generic adapters, OpenAPI conventions, test infrastructure and non-production fixtures.
 

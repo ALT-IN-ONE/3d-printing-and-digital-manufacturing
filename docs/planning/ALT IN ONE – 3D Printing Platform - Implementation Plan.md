@@ -73,7 +73,7 @@ When a decision changes, update its readiness-register entry, the affected requi
 | Email | Resend behind an email-provider interface |
 | Background jobs | PostgreSQL-backed queue (for example pg-boss), so no Redis is needed at launch |
 | 3D preview | Three.js through React Three Fiber |
-| Testing | Vitest or Jest, Supertest, Playwright |
+| Testing | Node test runner + fetch for Phase 02; Vitest/Jest, Supertest and Playwright for later feature testing as needed |
 | CI/CD and monitoring | GitHub Actions, Sentry, Better Stack and Umami Cloud |
 | Local development | Docker Compose: PostgreSQL, an S3-compatible store and a mail catcher |
 
@@ -230,6 +230,29 @@ This phase combines planning and practical setup: record the technical direction
 
 **Requirements:** NFR-020, NFR-034, NFR-039.
 **Done when:** A fresh clone runs locally from the README, and a failing test blocks a merge.
+
+**Initial acceptance verified: 31 December 2026 (Asia/Colombo).** The foundation was merged through [PR #17 into `dev`](https://github.com/ALT-IN-ONE/3d-printing-and-digital-manufacturing/pull/17) and [PR #18 into `main`](https://github.com/ALT-IN-ONE/3d-printing-and-digital-manufacturing/pull/18). [PR #20](https://github.com/ALT-IN-ONE/3d-printing-and-digital-manufacturing/pull/20) subsequently merged the clean-checkout startup correction and acceptance record into `dev`.
+
+**Review follow-up, 2 January 2027:** shared UI utilities are explicitly included in Tailwind scanning; shared UI/contracts rebuild in development; `.gitattributes` and Prettier define consistent line endings. These corrections and the updated traceability evidence must pass review and CI before merge. Phase 03 implementation remains separate.
+
+Local verification of this follow-up passed formatting, lint, type checking, uncached API tests and an uncached full build. The emitted CSS contains the shared shell's `max-w-5xl`, `px-6` and `py-10` utilities. Editing each shared package triggered recompilation; restoring the source triggered another rebuild. All existing requirement IDs, priorities and phase assignments in Appendix A were preserved, and local documentation link targets were checked.
+
+| Acceptance check | Evidence |
+| --- | --- |
+| Reproducible install and local startup | A temporary clean checkout installed the committed lockfile from the existing pnpm store. With the startup correction, `pnpm dev` builds shared dependencies before starting the apps. PostgreSQL, the S3 test service and Mailpit became healthy; `/health`, `/`, `/customer`, `/staff`, S3 bucket listing and the mail UI returned HTTP 200. |
+| Passing pull-request checks | [CI run 52836299908](https://github.com/ALT-IN-ONE/3d-printing-and-digital-manufacturing/actions/runs/52836299908) on PR #17 and [CI run 52836674785](https://github.com/ALT-IN-ONE/3d-printing-and-digital-manufacturing/actions/runs/52836674785) on PR #18 passed. CI covers frozen installation, formatting, lint, types, tests, builds and dependency audit. |
+| Protected merge workflow | Live protection requires one approval and `verify` on `dev`; `main` requires one approval, `verify` and `check-source-branch`. |
+| A failing test blocks merging | [PR #19](https://github.com/ALT-IN-ONE/3d-printing-and-digital-manufacturing/pull/19) deliberately expected HTTP 500 instead of 200. [Run 52840491872](https://github.com/ALT-IN-ONE/3d-printing-and-digital-manufacturing/actions/runs/52840491872) failed at the test step; GitHub reported the required check failing and merging blocked. The PR was closed without merging and its remote test branch was deleted. |
+
+Phase 02 evidence covers the foundation only; later requirement assignments in Appendix A still apply.
+
+| Requirement | Phase 02 evidence | Remaining work |
+| --- | --- | --- |
+| NFR-020 | `.gitignore` excludes local environments; `.env.example` contains local placeholders; CI runs a dependency audit. | Deployment secrets and configuration in Phase 03; continued verification as features are added. |
+| NFR-034 | Separate apps, four shared packages and thirteen API module directories follow the architecture. | Domain ownership and models in Phase 04; import-boundary lint enforcement in Phase 03. |
+| NFR-039 | API configuration and the running health endpoint have automated tests; PR #19 proves failed tests block merging. | Critical business workflow tests as features are implemented and final acceptance in Phase 29. |
+
+Staging, deployment, monitoring, API conventions, jobs and outbox remain Phase 03 work. Local S3Mock does not validate presigned URL signatures or expiry; the Phase 04 signed-upload proof must use a separate R2 test bucket.
 
 ### Phase 03 — Staging, deployment and platform basics
 **Week 2A** · **Goal:** Deploy continuously from the start.
@@ -596,6 +619,8 @@ total    = sum of lines + delivery + other charges + tax (if applicable)
 
 ## 6. Testing approach
 
+**Phase 02 tooling decision, 2 January 2027:** keep Node's built-in test runner and `fetch` for the small foundation suite in `apps/api/test/health.test.mjs`. It checks invalid configuration and a real HTTP health response without requiring another runner or HTTP test dependency. Add Vitest/Jest, Supertest or Playwright when the relevant feature tests need them; this foundation choice does not reduce the business-workflow coverage required below.
+
 | Level | What it covers | When it runs |
 | --- | --- | --- |
 | Unit | Pricing, state machines, permissions, stock and payment rules | Every pull request |
@@ -679,163 +704,164 @@ Repeat orders, advanced scheduling, material reservation for jobs and failure an
 
 ## Appendix A — Requirement coverage
 
-Every Release 1 requirement in the SRS is assigned below, except NFR-033 (multiple locations, "Could"), which is deferred. Use this as the starting traceability matrix and add code and test references as work is done.
+This is the Requirements Traceability Matrix (RTM). It maps Release 1 requirements to phases, current status, implementation and verification evidence. Grouped IDs share the displayed status; split a row when their implementation or evidence differs. Update affected rows in every implementation PR. "Partial" means foundation evidence exists but later phase work remains; "Planned" does not claim implementation or verification. NFR-033 is deferred under the existing scope decision.
 
-| Requirement | Priority | Phase(s) |
-| --- | --- | --- |
-| FR-001 to FR-004 | Must | 07 |
-| FR-005 | Should | 07 |
-| FR-006 | Must | 07 |
-| FR-007 | Should | 07 |
-| FR-008 | Must | 15 |
-| FR-009 to FR-012 | Must | 05 |
-| FR-013 to FR-014 | Should | 06 |
-| FR-015 to FR-016 | Must | 09 |
-| FR-017 | Must | 10 |
-| FR-018 | Must | 06, 10 |
-| FR-019 to FR-020 | Must | 09 |
-| FR-021 to FR-022 | Must | 08 |
-| FR-023 to FR-026 | Must | 09 |
-| FR-027 to FR-028 | Should | 09 |
-| FR-029 | Must | 09, 17 |
-| FR-030 to FR-033 | Must | 09 |
-| FR-034 to FR-035 | Must | 10 |
-| FR-036 to FR-040 | Must | 08 |
-| FR-041 to FR-042 | Must | 11 |
-| FR-043 to FR-044 | Must | 08 |
-| FR-045 | Should | 08 |
-| FR-046 | Must | 27 |
-| FR-047 to FR-049 | Must | 11 |
-| FR-050 to FR-051 | Should | 12 |
-| FR-052 | Should | 11 |
-| FR-053 to FR-056 | Must | 12 |
-| FR-057 | Must | 12, 21 |
-| FR-058 | Must | 12 |
-| FR-059 to FR-061 | Must | 13 |
-| FR-062 | Should | 13 |
-| FR-063 to FR-064 | Must | 13 |
-| FR-065 | Should | 13 |
-| FR-066 | Must | 13, 17 |
-| FR-067 to FR-068 | Must | 13 |
-| FR-069 to FR-075 | Must | 14 |
-| FR-076 | Should | 14 |
-| FR-077 to FR-078 | Must | 09 |
-| FR-079 | Must | 10, 21 |
-| FR-080 to FR-081 | Must | 10 |
-| FR-082 | Should | 10, 23 |
-| FR-083 to FR-084 | Must | 10 |
-| FR-085 | Must | 10, 19 |
-| FR-086 | Must | 10 |
-| FR-088 to FR-093 | Must | 21 |
-| FR-094 | Must | 22 |
-| FR-095 | Should | 22 |
-| FR-096 to FR-098 | Must | 22 |
-| FR-099 | Should | 22 |
-| FR-100 | Must | 21 |
-| FR-102 | Should | 22 |
-| FR-103 to FR-108 | Must | 20 |
-| FR-109 | Should | 20 |
-| FR-110 | Should | 21 |
-| FR-113 to FR-116 | Must | 20 |
-| FR-117 to FR-118 | Must | 22 |
-| FR-119 | Must | 20 |
-| FR-120 to FR-121 | Should | 20 |
-| FR-123 to FR-125 | Must | 23 |
-| FR-126 | Should | 23 |
-| FR-127 to FR-129 | Must | 23 |
-| FR-130 | Must | 18 |
-| FR-131 | Must | 18, 19 |
-| FR-132 | Must | 18, 21 |
-| FR-133 to FR-136 | Must | 18 |
-| FR-137 | Must | 19 |
-| FR-138 | Should | 19 |
-| FR-139 | Must | 19 |
-| FR-140 | Must | 18 |
-| FR-141 to FR-147 | Must | 25 |
-| FR-150 to FR-152 | Must | 10 |
-| FR-153 to FR-155 | Must | 25 |
-| FR-156 to FR-157 | Must | 26 |
-| FR-158 | Must | 25 |
-| FR-159 | Should | 26 |
-| FR-161 to FR-162 | Must | 26 |
-| FR-163 | Must | 06, 26 |
-| FR-164 | Must | 13, 15 |
-| FR-165 to FR-167 | Should | 26 |
-| FR-169 | Should | 26 |
-| FR-170 | Must | 06, 26 |
-| FR-171 | Must | 16 |
-| FR-172 | Must | 16, 20 |
-| FR-173 to FR-174 | Must | 16 |
-| FR-175 | Must | 16, 22 |
-| FR-176 | Must | 16 |
-| FR-177 | Must | 20 |
-| FR-178 to FR-179 | Must | 15 |
-| FR-180 | Must | 17 |
-| FR-181 to FR-182 | Must | 25 |
-| FR-183 to FR-187 | Must | 15 |
-| FR-188 to FR-192 | Must | 17 |
-| FR-193 to FR-198 | Must | 24 |
-| FR-199 | Must | 19 |
-| FR-200 to FR-201 | Should | 24 |
-| FR-202 | Must | 24 |
-| NFR-001 to NFR-002 | Must | 28 |
-| NFR-003 to NFR-004 | Must | 08 |
-| NFR-005 | Must | 03, 15 |
-| NFR-006 | Should | 12, 15 |
-| NFR-007 | Should | 13, 28 |
-| NFR-008 | Must | 05 |
-| NFR-009 | Must | 06, 28 |
-| NFR-010 | Must | 08, 28 |
-| NFR-011 to NFR-012 | Must | 08 |
-| NFR-013 | Must | 05 |
-| NFR-014 | Must | 03, 30 |
-| NFR-015 to NFR-016 | Must | 18 |
-| NFR-017 | Must | 03, 28 |
-| NFR-018 | Should | 03, 05 |
-| NFR-019 | Must | 06, 19 |
-| NFR-020 | Must | 02, 03 |
-| NFR-021 | Must | 19, 27 |
-| NFR-022 | Must | 18 |
-| NFR-023 | Must | 03, 27 |
-| NFR-024 | Must | 27 |
-| NFR-025 | Must | 18 |
-| NFR-026 | Must | 03 |
-| NFR-027 | Should | 30 |
-| NFR-028 | Must | 04 |
-| NFR-029 | Must | 20 |
-| NFR-030 | Must | 06 |
-| NFR-031 | Should | 28 |
-| NFR-032 | Must | 04 |
-| NFR-033 | Could | Deferred (Could priority) |
-| NFR-034 | Must | 02, 04 |
-| NFR-035 | Must | 03 |
-| NFR-036 | Must | 10, 13 |
-| NFR-037 | Must | 13, 20 |
-| NFR-038 | Should | 03 |
-| NFR-039 | Must | 02, 29 |
-| NFR-040 | Should | 01, 29 |
-| NFR-041 | Must | 07, 28 |
-| NFR-042 | Must | 07, 29 |
-| NFR-043 | Must | 05 |
-| NFR-044 | Must | 07, 29 |
-| NFR-045 | Should | 07, 28 |
-| NFR-046 | Must | 10, 25 |
-| NFR-047 | Must | 28 |
-| NFR-048 | Must | 04, 12 |
-| NFR-049 | Must | 20, 21 |
-| NFR-050 | Must | 20 |
-| NFR-051 | Must | 08, 27 |
-| NFR-052 to NFR-053 | Must | 27 |
-| NFR-054 | Must | 12, 14 |
-| NFR-055 | Should | 27 |
-| NFR-056 | Must | 09, 17 |
-| NFR-057 | Must | 10, 14, 22 |
-| NFR-058 | Must | 06 |
-| NFR-059 | Should | 06 |
-| NFR-060 | Must | 06 |
-| NFR-061 | Must | 15, 16, 19 |
-| NFR-062 | Must | 20 |
-| NFR-063 | Must | 15, 21 |
+| Requirement | Priority | Phase(s) | Status | Implementation | Verification / remaining work |
+| --- | --- | --- | --- | --- | --- |
+| FR-001 to FR-004 | Must | 07 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| FR-005 | Should | 07 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| FR-006 | Must | 07 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| FR-007 | Should | 07 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| FR-008 | Must | 15 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| FR-009 to FR-012 | Must | 05 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| FR-013 to FR-014 | Should | 06 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| FR-015 to FR-016 | Must | 09 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| FR-017 | Must | 10 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| FR-018 | Must | 06, 10 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| FR-019 to FR-020 | Must | 09 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| FR-021 to FR-022 | Must | 08 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| FR-023 to FR-026 | Must | 09 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| FR-027 to FR-028 | Should | 09 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| FR-029 | Must | 09, 17 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| FR-030 to FR-033 | Must | 09 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| FR-034 to FR-035 | Must | 10 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| FR-036 to FR-040 | Must | 08 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| FR-041 to FR-042 | Must | 11 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| FR-043 to FR-044 | Must | 08 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| FR-045 | Should | 08 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| FR-046 | Must | 27 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| FR-047 to FR-049 | Must | 11 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| FR-050 to FR-051 | Should | 12 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| FR-052 | Should | 11 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| FR-053 to FR-056 | Must | 12 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| FR-057 | Must | 12, 21 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| FR-058 | Must | 12 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| FR-059 to FR-061 | Must | 13 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| FR-062 | Should | 13 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| FR-063 to FR-064 | Must | 13 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| FR-065 | Should | 13 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| FR-066 | Must | 13, 17 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| FR-067 to FR-068 | Must | 13 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| FR-069 to FR-075 | Must | 14 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| FR-076 | Should | 14 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| FR-077 to FR-078 | Must | 09 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| FR-079 | Must | 10, 21 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| FR-080 to FR-081 | Must | 10 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| FR-082 | Should | 10, 23 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| FR-083 to FR-084 | Must | 10 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| FR-085 | Must | 10, 19 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| FR-086 | Must | 10 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| FR-088 to FR-093 | Must | 21 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| FR-094 | Must | 22 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| FR-095 | Should | 22 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| FR-096 to FR-098 | Must | 22 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| FR-099 | Should | 22 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| FR-100 | Must | 21 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| FR-102 | Should | 22 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| FR-103 to FR-108 | Must | 20 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| FR-109 | Should | 20 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| FR-110 | Should | 21 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| FR-113 to FR-116 | Must | 20 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| FR-117 to FR-118 | Must | 22 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| FR-119 | Must | 20 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| FR-120 to FR-121 | Should | 20 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| FR-123 to FR-125 | Must | 23 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| FR-126 | Should | 23 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| FR-127 to FR-129 | Must | 23 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| FR-130 | Must | 18 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| FR-131 | Must | 18, 19 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| FR-132 | Must | 18, 21 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| FR-133 to FR-136 | Must | 18 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| FR-137 | Must | 19 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| FR-138 | Should | 19 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| FR-139 | Must | 19 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| FR-140 | Must | 18 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| FR-141 to FR-147 | Must | 25 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| FR-150 to FR-152 | Must | 10 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| FR-153 to FR-155 | Must | 25 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| FR-156 to FR-157 | Must | 26 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| FR-158 | Must | 25 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| FR-159 | Should | 26 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| FR-161 to FR-162 | Must | 26 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| FR-163 | Must | 06, 26 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| FR-164 | Must | 13, 15 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| FR-165 to FR-167 | Should | 26 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| FR-169 | Should | 26 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| FR-170 | Must | 06, 26 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| FR-171 | Must | 16 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| FR-172 | Must | 16, 20 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| FR-173 to FR-174 | Must | 16 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| FR-175 | Must | 16, 22 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| FR-176 | Must | 16 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| FR-177 | Must | 20 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| FR-178 to FR-179 | Must | 15 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| FR-180 | Must | 17 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| FR-181 to FR-182 | Must | 25 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| FR-183 to FR-187 | Must | 15 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| FR-188 to FR-192 | Must | 17 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| FR-193 to FR-198 | Must | 24 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| FR-199 | Must | 19 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| FR-200 to FR-201 | Should | 24 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| FR-202 | Must | 24 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| NFR-001 to NFR-002 | Must | 28 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| NFR-003 to NFR-004 | Must | 08 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| NFR-005 | Must | 03, 15 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| NFR-006 | Should | 12, 15 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| NFR-007 | Should | 13, 28 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| NFR-008 | Must | 05 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| NFR-009 | Must | 06, 28 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| NFR-010 | Must | 08, 28 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| NFR-011 to NFR-012 | Must | 08 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| NFR-013 | Must | 05 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| NFR-014 | Must | 03, 30 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| NFR-015 to NFR-016 | Must | 18 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| NFR-017 | Must | 03, 28 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| NFR-018 | Should | 03, 05 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| NFR-019 | Must | 06, 19 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| NFR-020 | Must | 02, 03 | Partial — Phase 02 foundation | [Environment exclusions](../../.gitignore), [local template](../../.env.example), [configuration validation](../../apps/api/src/configuration.ts) | [API configuration tests](../../apps/api/test/health.test.mjs); hosted secrets/configuration remain Phase 03 work. Dependency audit is not secret scanning. |
+| NFR-021 | Must | 19, 27 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| NFR-022 | Must | 18 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| NFR-023 | Must | 03, 27 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| NFR-024 | Must | 27 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| NFR-025 | Must | 18 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| NFR-026 | Must | 03 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| NFR-027 | Should | 30 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| NFR-028 | Must | 04 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| NFR-029 | Must | 20 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| NFR-030 | Must | 06 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| NFR-031 | Should | 28 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| NFR-032 | Must | 04 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| NFR-033 | Could | Deferred (Could priority) | Deferred | — | Multiple locations are outside the current release baseline. |
+| NFR-034 | Must | 02, 04 | Partial — Phase 02 structure | [API module boundaries](../../apps/api/src/modules/README.md), [workspace packages](../../pnpm-workspace.yaml) | [Phase 02 acceptance](#phase-02--monorepo-local-environment-and-ci); import-boundary lint in Phase 03 and domain design in Phase 04 remain. |
+| NFR-035 | Must | 03 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| NFR-036 | Must | 10, 13 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| NFR-037 | Must | 13, 20 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| NFR-038 | Should | 03 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| NFR-039 | Must | 02, 29 | Partial — foundation tests only | [API test command](../../apps/api/package.json), [required CI](../../.github/workflows/ci.yml) | [Health/configuration tests](../../apps/api/test/health.test.mjs), [merge-blocking proof PR #19](https://github.com/ALT-IN-ONE/3d-printing-and-digital-manufacturing/pull/19); critical business workflows and Phase 29 acceptance remain. |
+| NFR-040 | Should | 01, 29 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| NFR-041 | Must | 07, 28 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| NFR-042 | Must | 07, 29 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| NFR-043 | Must | 05 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| NFR-044 | Must | 07, 29 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| NFR-045 | Should | 07, 28 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| NFR-046 | Must | 10, 25 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| NFR-047 | Must | 28 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| NFR-048 | Must | 04, 12 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| NFR-049 | Must | 20, 21 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| NFR-050 | Must | 20 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| NFR-051 | Must | 08, 27 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| NFR-052 to NFR-053 | Must | 27 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| NFR-054 | Must | 12, 14 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| NFR-055 | Should | 27 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| NFR-056 | Must | 09, 17 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| NFR-057 | Must | 10, 14, 22 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| NFR-058 | Must | 06 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| NFR-059 | Should | 06 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| NFR-060 | Must | 06 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| NFR-061 | Must | 15, 16, 19 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| NFR-062 | Must | 20 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+| NFR-063 | Must | 15, 21 | Planned | — | Not yet verified; implement and record evidence in the assigned phase(s). |
+
 
 ## Appendix B — Where each acceptance criterion is first proven
 

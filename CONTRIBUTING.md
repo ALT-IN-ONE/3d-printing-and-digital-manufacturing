@@ -94,6 +94,7 @@ This branch was created to build the project's foundation.
 - Validate inputs and handle errors clearly and securely.
 - Keep secrets, credentials and environment-specific values outside the source code.
 - Use the project's configured formatter and linter before committing.
+- Keep text files in LF format as defined in `.gitattributes`; Windows batch files use CRLF. Run the formatter after editing code. Avoid formatting unrelated documents.
 - Run the configured type checks, relevant tests and build checks before requesting review. Keep the lockfile and documented runtime/package-manager versions current.
 - Add or update tests when behavior changes.
 - Document public APIs and any business logic that is not immediately clear.
@@ -101,6 +102,12 @@ This branch was created to build the project's foundation.
 - Remove obsolete code and temporary debugging. Track necessary follow-up work with an issue or decision ID and an owner; do not silently turn pending business proposals into final behavior.
 
 Code must satisfy the project's automated checks and review requirements before it can be merged.
+
+## Required Merge Checks
+
+Both `dev` and `main` require a pull request, at least one approving review and the passing CI check `verify`. Pull requests into `main` also require `check-source-branch`, which enforces `dev` as their source. CI verifies the frozen install, formatting, lint, types, tests, build and dependency audit. A failed required check blocks merging even when a reviewer approves the change.
+
+These protection settings are managed in GitHub, separately from workflow files. If workflows or check names change, update the required checks on both branches. The Phase 02 enforcement test is recorded in [the implementation plan](<docs/planning/ALT IN ONE – 3D Printing Platform - Implementation Plan.md#phase-02--monorepo-local-environment-and-ci>).
 
 ## Pull Request Workflow
 
